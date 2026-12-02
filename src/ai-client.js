@@ -1,0 +1,53 @@
+// Panggilan ke OpenCode Go gateway (OpenAI-compatible).
+const { SYSTEM_PROMPT, buildUserPrompt } = require("./prompt");
+
+const BASE_URL = process.env.OPENCODE_BASE_URL || "https://opencode.ai/zen/go/v1";
+const DEFAULT_MODEL = process.env.OPENCODE_MODEL || "glm-5.3-flash";
+const SESSION_ID = `kk-${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`;
+
+async function chat(system, user, apiKey, model) {
+  const res = await fetch(`${BASE_URL}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      "x-opencode-session": SESSION_ID,
+    },
+    body: JSON.stringify({
+      model: model || DEFAULT_MODEL,
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      temperature: 0.6,
+    }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`AI API error ${res.status}: ${text.slice(0, 300)}`);
+  }
+
+  const json = await res.json();
+  const content = json.choices?.[0]?.message?.content;
+  if (!content) throw new Error("AI tiada balasan");
+  return content;
+}
+
+async function callAI(form, apiKey) {
+  const model = form.model || DEFAULT_MODEL;
+  const content = await chat(SYSTEM_PROMPT, buildUserPrompt(form), apiKey, model);
+  return { content, model };
+}
+
+// Ekstrak objek JSON daripada balasan model (tahan code fence / teks luar).
+function parseKertasKerja(text) {
+  let t = text.trim();
+  t = t.replace(/```json/gi, "```").replace(/```/g, "").trim();
+  const first = t.indexOf("{");
+  const last = t.lastIndexOf("}");
+  if (first === -1 || last === -1 || last <= first) throw new Error("Balasan AI bukan JSON");
+  return JSON.parse(t.slice(first, last + 1));
+}
+
+module.exports = { callAI, chat, parseKertasKerja, DEFAULT_MODEL };

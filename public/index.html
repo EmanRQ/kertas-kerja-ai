@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kertas Kerja AI — UiTM Cawangan Pahang</title>
+<style>
+  :root {
+    --purple: #7b2d8b; --purple-dark: #5c1f68; --gold: #c9a227;
+    --bg: #f6f3fa; --card: #ffffff; --text: #2b2140; --line: #ddd0ea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ===== TOPBAR ===== */
+  #topbar { position: sticky; top: 0; z-index: 30; background: linear-gradient(135deg, var(--purple), var(--purple-dark)); color: #fff; display: flex; align-items: center; gap: 12px; padding: 12px 16px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  #navToggle { background: rgba(255,255,255,.15); color: #fff; border: none; font-size: 1.2rem; width: 42px; height: 42px; border-radius: 10px; cursor: pointer; }
+  #navToggle:hover { background: rgba(255,255,255,.25); }
+  #topTitle { font-weight: 700; font-size: 1.05rem; }
+  #topSub { font-size: .75rem; opacity: .8; display: block; }
+
+  /* ===== SIDEBAR (collapsible) ===== */
+  #sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 285px; background: var(--purple-dark); color: #fff; z-index: 50; transform: translateX(-100%); transition: transform .25s ease; overflow-y: auto; }
+  #sidebar.open { transform: translateX(0); }
+  #navOverlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #navOverlay.show { opacity: 1; pointer-events: auto; }
+  .side-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,.15); }
+  .side-head b { font-size: 1.05rem; }
+  #navClose { background: rgba(255,255,255,.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+  .navGroupBtn { width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: none; color: #fff; padding: 14px 16px 10px; font-weight: 700; font-size: .85rem; cursor: pointer; text-transform: uppercase; letter-spacing: .5px; }
+  .navGroupBtn .chev { transition: transform .2s; font-size: .7rem; }
+  .navGroupBtn.open .chev { transform: rotate(180deg); }
+  .navGroup { display: none; padding-bottom: 6px; }
+  .navGroup.open { display: block; }
+  .navLink { display: block; color: #e8ddfa; text-decoration: none; padding: 9px 16px 9px 26px; font-size: .9rem; border-left: 3px solid transparent; }
+  .navLink:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .navLink.active { background: rgba(255,255,255,.12); color: #fff; border-left-color: var(--gold); font-weight: 600; }
+  .navLink .ai { float: right; font-size: .75rem; color: var(--gold); }
+
+  /* ===== MAIN ===== */
+  #main { max-width: 880px; margin: 26px auto 60px; padding: 0 16px; }
+  .card { background: var(--card); border-radius: 14px; padding: 26px; box-shadow: 0 4px 18px rgba(75, 30, 100, .08); margin-bottom: 22px; }
+  .card h2 { font-size: 1.05rem; color: var(--purple); margin-bottom: 16px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .borang-head { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .borang-icon { font-size: 2.2rem; }
+  label { display: block; font-weight: 600; font-size: .85rem; margin: 12px 0 5px; }
+  label .hint { font-weight: 400; color: #8a7fa0; font-size: .78rem; }
+  input, select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; font-size: .95rem; font-family: inherit; background: #fbf9fd; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--purple); background: #fff; }
+  textarea { resize: vertical; min-height: 90px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media (max-width: 620px) { .row, .row3 { grid-template-columns: 1fr; } }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  button.primary { width: 100%; margin-top: 22px; padding: 14px; border-radius: 10px; background: linear-gradient(135deg, var(--purple), var(--purple-dark)); color: #fff; font-size: 1.05rem; font-weight: 700; transition: transform .1s; }
+  button.primary:hover { transform: translateY(-2px); }
+  button.primary:disabled { opacity: .6; cursor: wait; transform: none; }
+  button.secondary { width: 100%; margin-top: 10px; padding: 11px; border-radius: 10px; background: #efe6f5; color: var(--purple); font-size: .95rem; font-weight: 600; }
+  button.secondary:hover { background: #e3d3ef; }
+  .btn-sm { padding: 6px 12px; border-radius: 7px; font-size: .8rem; font-weight: 600; background: #efe6f5; color: var(--purple); }
+  .btn-sm:hover { background: #e3d3ef; }
+  .btn-x { background: #fde8e8; color: #b03030; }
+  .btn-x:hover { background: #f9d3d3; }
+  .status { display: none; margin-top: 18px; text-align: center; color: var(--purple); font-weight: 600; }
+  .dots::after { content: ''; animation: dots 1.4s steps(4) infinite; }
+  @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+  .error { display: none; margin-top: 16px; background: #fde8e8; color: #b03030; border-radius: 8px; padding: 12px 14px; font-size: .9rem; }
+  .subcard { background: #fbf9fd; border: 1px solid #e8def2; border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+  .subcard h3 { font-size: .9rem; color: var(--purple); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .editor-item { display: grid; gap: 8px; padding: 10px; border: 1px dashed #d8c8e8; border-radius: 8px; margin: 8px 0; position: relative; }
+  .item-head { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+  .item-head .btn-x { margin-left: auto; }
+  .hintbox { background: #fff8e6; border: 1px solid #f0e0b0; border-radius: 8px; padding: 10px 14px; font-size: .82rem; margin-bottom: 14px; color: #7a6320; }
+  .actions { position: sticky; bottom: 0; background: var(--bg); padding: 14px 0; border-top: 2px solid var(--line); z-index: 5; }
+  .logoPrev { margin-top: 6px; }
+  .logoPrev img { max-width: 90px; max-height: 70px; border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: 4px; }
+  .draftRow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #e8def2; border-radius: 10px; margin: 8px 0; flex-wrap: wrap; }
+  .draftRow .meta { flex: 1; min-width: 200px; }
+  .draftRow .meta b { color: var(--purple); }
+  .draftRow .meta small { color: #8a7fa0; display: block; }
+  .btn-load { padding: 9px 16px; border-radius: 8px; font-weight: 700; background: var(--purple); color: #fff; font-size: .85rem; }
+  .stepnum { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; background: var(--purple); color: #fff; align-items: center; justify-content: center; font-size: .85rem; margin-right: 8px; }
+  .badge { display: inline-block; background: #efe6f5; color: var(--purple); border-radius: 20px; padding: 4px 12px; font-size: .8rem; font-weight: 600; margin: 4px 6px 4px 0; }
+  .badge.ok { background: #e4f5e8; color: #237a37; }
+  .badge.soon { background: #fff3e0; color: #b07207; }
+  .dl { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  .dl a { flex: 1; text-align: center; min-width: 160px; padding: 13px; border-radius: 10px; text-decoration: none; font-weight: 700; }
+  .dl a.docx { background: #2b579a; color: #fff; }
+  .dl a.pdf { background: #c93125; color: #fff; }
+  .result { display: none; }
+  /* ===== WORD EDITOR ===== */
+  .wtoolbar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; background: #fbf9fd; border: 1px solid var(--line); border-bottom: none; border-radius: 10px 10px 0 0; padding: 8px; position: sticky; top: 60px; z-index: 4; }
+  .wtoolbar button, .wtoolbar select, .wtoolbar input[type="color"] { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: .82rem; font-family: inherit; cursor: pointer; }
+  .wtoolbar button:hover { background: #f1e8f8; }
+  .wsep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
+  .wname { padding: 8px; background: #fbf9fd; border: 1px solid var(--line); border-top: none; }
+  .wname input { width: 260px; font-weight: 700; }
+  .wpage { min-height: 900px; background: #fff; border: 1px solid var(--line); border-top: none; border-radius: 0 0 10px 10px; padding: 2.2cm 2cm; outline: none; line-height: normal; font-size: 12pt; font-family: 'Times New Roman', serif; box-shadow: 0 6px 24px rgba(75,30,100,.10); overflow-x: auto; }
+  .wpage:focus { border-color: var(--purple); }
+  .wpage p { margin: 0 0 0.08in; }
+  .wpage table { border-collapse: collapse; margin: 8px 0; max-width: 100%; }
+  .wpage td, .wpage th { border: 1px solid #000; padding: 4px 8px; }
+  .wpage img { max-width: 100%; }
+  .pagebreak { border-top: 2px dashed var(--purple); margin: 22px 0; position: relative; opacity: .8; }
+  .pagebreak::after { content: '— pemisah muka surat —'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #fff; color: var(--purple); font-size: .72rem; padding: 0 8px; }
+  .wfoot { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .wbtn { padding: 11px 20px; border-radius: 9px; font-weight: 700; font-size: .9rem; }
+  .wbtn.docx { background: #2b579a; color: #fff; }
+  .wbtn.pdf { background: #c93125; color: #fff; }
+  .wbtn:disabled { opacity: .6; }
+  .wstat { font-size: .85rem; color: #8a7fa0; }
+  .wlink { font-size: .85rem; color: var(--purple); font-weight: 600; }
+
+  footer { text-align: center; padding: 20px; font-size: .8rem; color: #9b8fb3; }
+</style>
+</head>
+<body>
+
+<div id="navOverlay"></div>
+<aside id="sidebar">
+  <div class="side-head">
+    <b>📄 Kertas Kerja AI</b>
+    <button id="navClose" title="Tutup">✕</button>
+  </div>
+  <nav id="navList"></nav>
+</aside>
+
+<div id="topbar">
+  <button id="navToggle" title="Menu">☰</button>
+  <div>
+    <span id="topTitle">Utama</span>
+    <span id="topSub">Penjanaan automatik dokumen aktiviti pelajar — UiTM Cawangan Pahang</span>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- ================== PAGE: UTAMA (KERTAS KERJA AI) ================== -->
+  <div class="page active" id="page-utama">
+
+    <div class="card" id="draftsCard">
+      <h2>📂 Sambung Kertas Kerja Terdahulu</h2>
+      <div id="draftList" style="font-size:.9rem;">Memuatkan senarai<span class="dots"></span></div>
+    </div>
+
+    <form id="form" class="card">
+      <h2><span class="stepnum">1</span>Borang Ringkas — AI akan jana draf penuh</h2>
+      <div class="hintbox">💡 Isi seringkas yang awak boleh. Selepas ini <b>semua bahagian boleh diedit</b> sebelum muat turun. Semakin banyak awak bagi, semakin kurang perlu edit kemudian.</div>
+
+      <label>Nama Program <span class="hint">(wajib)</span></label>
+      <input name="namaProgram" placeholder="Contoh: MAJLIS ASPIRASI MAHASISWA 2026" required>
+
+      <div class="row">
+        <div>
+          <label>Nama Kelab / Persatuan <span class="hint">(wajib)</span></label>
+          <input name="kelab" placeholder="Contoh: Majlis Perwakilan Pelajar" required>
+        </div>
+        <div>
+          <label>Dengan Kerjasama <span class="hint">(jika ada)</span></label>
+          <input name="kerjasama" placeholder="Contoh: HEP UiTM Cawangan Pahang">
+        </div>
+      </div>
+
+      <div class="row3">
+        <div>
+          <label>Kampus</label>
+          <select name="kampus">
+            <option value="Raub">Raub</option>
+            <option value="Jengka">Jengka</option>
+          </select>
+        </div>
+        <div>
+          <label>Tarikh</label>
+          <input name="tarikh" placeholder="Contoh: 10 April 2026">
+        </div>
+        <div>
+          <label>Masa</label>
+          <input name="tarikhMasa" placeholder="9:00 pagi - 1:00 tengah hari">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Tempat</label>
+          <input name="tempat" placeholder="Contoh: Dewan Titiwangsa">
+        </div>
+        <div>
+          <label>Bilangan Peserta <span class="hint">(anggaran)</span></label>
+          <input name="bilanganPeserta" type="number" min="1" placeholder="Contoh: 100">
+        </div>
+      </div>
+
+      <label>Tujuan Program <span class="hint">(ayat ringkas — asas utama draf)</span></label>
+      <textarea name="tujuan" placeholder="Contoh: Untuk memperkukuh kompetensi organisasi dan memantapkan kemahiran kepimpinan ahli JPK..."></textarea>
+
+      <div class="row">
+        <div>
+          <label>Peringkat / Sasaran</label>
+          <input name="sasaran" placeholder="Terbuka kepada pelajar UiTM Cawangan Pahang">
+        </div>
+        <div>
+          <label>Tetamu Jemputan <span class="hint">(nama/jawatan, jika ada)</span></label>
+          <input name="tetamu" placeholder="Dr. Saharani - Penolong Rektor">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Pengarah Program</label>
+          <input name="pengarahProgram" placeholder="Nama penuh">
+        </div>
+        <div>
+          <label>Penasihat Program</label>
+          <input name="penasihatProgram" placeholder="Nama penuh">
+        </div>
+      </div>
+
+      <label>Maklumat Bajet <span class="hint">(yuran, makan, bilangan — biar AI kira dulu, boleh edit kemudian)</span></label>
+      <textarea name="bajet" placeholder="Contoh: yuran penyertaan RM10 x 100 peserta, makan tengah hari RM7 seorang, banner RM80"></textarea>
+
+      <label>Model AI</label>
+      <select name="model" id="modelSelect">
+        <option value="glm-5.3-flash">GLM 5.3 Flash (pantas)</option>
+        <option value="glm-5.3">GLM 5.3</option>
+        <option value="deepseek-v4.1-flash">DeepSeek V4.1 Flash (pantas)</option>
+        <option value="deepseek-v4-pro">DeepSeek V4 Pro (berkualiti)</option>
+        <option value="qwen3.8-max">Qwen 3.8 Max</option>
+        <option value="minimax-m3">MiniMax M3</option>
+        <option value="kimi-k3">Kimi K3</option>
+      </select>
+
+      <button type="submit" class="primary" id="draftBtn">🤖 Jana Draf Kertas Kerja</button>
+      <button type="button" class="secondary" id="promptOnlyBtn" style="margin-top:10px;">📋 Dapatkan Prompt Sahaja (tanpa jana draf)</button>
+      <div class="status" id="status">AI sedang menulis draf anda<span class="dots"></span></div>
+      <div class="error" id="error"></div>
+
+      <div id="promptCard" class="card" style="display:none; box-shadow:none; border:1px solid var(--line); margin-top:18px; padding:16px;">
+        <details open>
+          <summary style="font-weight:700; color:var(--purple); cursor:pointer;">📋 Prompt penuh — copy & paste ke AI pilihan awak (ChatGPT, Gemini, dll)</summary>
+          <div class="hintbox" style="margin-top:10px;">💡 Prompt ini mengandungi semua peraturan + maklumat program awak + senarai PI HEP 2026 & SDG. Copy terus, atau edit ikut citarasa awak. Kalau awak tak suka output system ini — tidak mengapa, guna AI yang awak percaya. 😊</div>
+          <textarea id="promptBox" rows="12" style="font-family:Consolas,monospace; font-size:.78rem;"></textarea>
+          <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-sm" id="copyPromptBtn" style="padding:10px 16px;">📋 Salin Prompt</button>
+            <button type="button" class="btn-sm" id="regenBtn" style="padding:10px 16px; display:none;">🔁 Jana semula dengan prompt ini</button>
+          </div>
+        </details>
+      </div>
+    </form>
+
+    <div id="editorCard" class="card" style="display:none;">
+      <h2><span class="stepnum">2</span>Edit Draf — semua bahagian boleh diubah <span class="badge" id="modelBadge"></span></h2>
+      <div class="hintbox">✍️ Edit mana-mana medan. Gunakan <b>+ Tambah</b> / <b>✕</b> untuk tambah atau buang baris. Bilang belanja dikira automatik (RM × kuantiti). Lepas siap, klik butang di bawah.</div>
+      <div id="editor"></div>
+
+      <h2 class="subcard-head" style="margin-top:18px;">🖼️ Logo (dimasuk ke dalam text box template)</h2>
+      <div class="subcard">
+        <div class="row3">
+          <div>
+            <label>Logo Kelab</label>
+            <input type="file" accept="image/png,image/jpeg,image/webp" data-logo="logoKelab">
+            <div class="logoPrev" id="prevLogoKelab"></div>
+          </div>
+          <div>
+            <label>Logo SDG</label>
+            <input type="file" accept="image/png,image/jpeg,image/webp" data-logo="logoSDG">
+            <div class="logoPrev" id="prevLogoSDG"></div>
+          </div>
+          <div>
+            <label>Logo Pihak Kerjasama</label>
+            <input type="file" accept="image/png,image/jpeg,image/webp" data-logo="logoKerjasama">
+            <div class="logoPrev" id="prevLogoKerjasama"></div>
+          </div>
+        </div>
+        <div class="hintbox" style="margin-top:10px;">📌 PNG latar telus paling cantik. Gambar akan diubah saiz automatik supaya muat dalam text box.</div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-sm" id="saveBtn" style="padding:12px 18px; font-size:.95rem;">💾 Simpan Draf</button>
+        <button type="button" class="primary" id="genBtn" style="margin-top:10px;">📄 Jana Docx + PDF (dari draf yang diedit)</button>
+        <div class="status" id="status2">Menjana dokumen<span class="dots"></span></div>
+        <div class="error" id="error2"></div>
+      </div>
+    </div>
+
+    <div class="card result" id="result">
+      <h2>✅ Kertas kerja anda siap!</h2>
+      <div class="dl">
+        <a class="docx" id="dlDocx" href="#" download>⬇️ Muat turun .docx</a>
+        <a class="pdf" id="dlPdf" href="#" download>⬇️ Muat turun .pdf</a>
+      </div>
+      <div class="hintbox" style="margin-top:14px;">📌 Jangan lupa paste <b>logo kelab, logo SDG dan logo pihak kerjasama</b> ke dalam text box pada dokumen selepas muat turun.</div>
+    </div>
+  </div>
+
+  <!-- ================== PAGE: WORD EDITOR ================== -->
+  <div class="page" id="page-word">
+    <div class="card">
+      <h2>📝 Word Editor — dokumen kosong</h2>
+      <div class="hintbox">💡 Editor ringkas gaya Word: taip terus, guna toolbar untuk format. Klik <b>📂 Buka Fail</b> untuk edit kertas kerja .docx awak sendiri. Lepas siap, muat turun sebagai <b>DOCX</b> atau <b>PDF</b>. Nota: design dokumen yang kompleks mungkin berubah sedikit selepas edit (kandungan kekal).</div>
+      <div id="wordEditorBlank">Memuatkan editor<span class="dots"></span></div>
+    </div>
+  </div>
+
+  <!-- ================== PAGE: BORANG (generic) ================== -->
+  <div class="page" id="page-borang"></div>
+
+</main>
+
+<footer>Kertas Kerja AI · dibina dengan OpenCode GO · format rasmi UiTM Cawangan Pahang</footer>
+
+<script>
+// ================== REGISTRY BORANG ==================
+const CATS = [
+  { id: "kertas",  name: "Kertas Cadangan", icon: "📋" },
+  { id: "laporan", name: "Laporan", icon: "📊" },
+  { id: "borang",  name: "Borang Aktiviti", icon: "🧾" },
+  { id: "surat",   name: "Surat & Memo", icon: "✉️" },
+];
+
+const BORANGS = [
+  { id: "kertas-kerja", cat: "kertas", icon: "📄", name: "Kertas Kerja (DEM 2026)", ai: true,
+    desc: "Kertas Cadangan Aktiviti Pelajar mengikut format DEM 2026. AI menulis penuh: Tujuan, Latar Belakang, Objektif, Kaedah Pelaksanaan, Pemetaan PI HEP 2026, SDG, Aturcara, Anggaran Perbelanjaan dan Penutup.",
+    files: { docx: "template-demo2026.docx", pdf: null } },
+  { id: "borang-c", cat: "kertas", icon: "🅲", name: "Borang C (Kertas Cadangan)", ai: true,
+    desc: "Borang C — kertas cadangan aktiviti (pindaan 2023). Digunakan untuk memohon kelulusan aktiviti pelajar daripada pihak HEP.",
+    files: { docx: "borang-c.docx", pdf: "borang-c.pdf" } },
+  { id: "minit-mesyuarat", cat: "kertas", icon: "🗒️", name: "Minit Mesyuarat", ai: true,
+    desc: "Template minit mesyuarat rasmi kelab dan persatuan.",
+    files: { docx: "minit-mesyuarat.docx", pdf: "minit-mesyuarat.pdf" } },
+
+  { id: "laporan-aktiviti", cat: "laporan", icon: "📊", name: "Laporan Aktiviti", ai: true,
+    desc: "Template laporan aktiviti pelajar selepas program selesai dijalankan.",
+    files: { docx: "laporan-aktiviti.docx", pdf: "laporan-aktiviti.pdf" } },
+  { id: "laporan-sdg", cat: "laporan", icon: "🌍", name: "Laporan SDG", ai: true,
+    desc: "Laporan aktiviti dengan pemetaan Sustainable Development Goals (SDG).",
+    files: { docx: "laporan-sdg.docx", pdf: "laporan-sdg.pdf" } },
+  { id: "borang-k", cat: "laporan", icon: "🧾", name: "Borang K — Pengesahan Penghantaran",
+    desc: "Borang pengesahan penghantaran laporan aktiviti pelajar (HEP).",
+    files: { docx: "borang-k.docx", pdf: "borang-k.pdf" } },
+  { id: "borang-l", cat: "laporan", icon: "✅", name: "Borang L — Senarai Semak",
+    desc: "Senarai semak laporan aktiviti pelajar terkini (HEP).",
+    files: { docx: "borang-l.docx", pdf: "borang-l.pdf" } },
+  { id: "borang-l1", cat: "laporan", icon: "⭐", name: "Borang L1 — Penilaian Aktiviti",
+    desc: "Borang penilaian aktiviti pelajar (HEP).",
+    files: { docx: "borang-l1.docx", pdf: "borang-l1.pdf" } },
+  { id: "borang-l2", cat: "laporan", icon: "🏁", name: "Borang L2 — Laporan Penutup", ai: true,
+    desc: "Borang laporan penutup penganjuran aktiviti pelajar.",
+    files: { docx: "borang-l2.docx", pdf: "borang-l2.pdf" } },
+  { id: "buletin", cat: "laporan", icon: "📰", name: "Buletin Aktiviti", ai: true,
+    desc: "Templat buletin aktiviti pelajar (ada contoh laporan buletin semester Mac).",
+    files: { docx: "buletin.docx", pdf: "buletin.pdf" } },
+
+  { id: "borang-pemenang", cat: "borang", icon: "🏆", name: "Borang Pemenang",
+    desc: "Borang pemenang aktiviti pelajar.",
+    files: { docx: "borang-pemenang.docx", pdf: "borang-pemenang.pdf" } },
+  { id: "borang-pindaan-pembatalan", cat: "borang", icon: "🔄", name: "Pindaan / Pembatalan Aktiviti",
+    desc: "Borang permohonan pindaan atau pembatalan aktiviti yang telah diluluskan.",
+    files: { pdf: "borang-pindaan-pembatalan.pdf" } },
+  { id: "tuntutan-dana", cat: "borang", icon: "💰", name: "Tuntutan Dana",
+    desc: "Borang tuntutan dana aktiviti kelab dan persatuan.",
+    files: { docx: "tuntutan-dana.docx", pdf: "tuntutan-dana.pdf" } },
+  { id: "tuntutan-honorarium", cat: "borang", icon: "🎤", name: "Tuntutan Honorarium",
+    desc: "Borang tuntutan honorarium penceramah atau fasilitator.",
+    files: { pdf: "tuntutan-honorarium.pdf" } },
+  { id: "borang-g-merit", cat: "borang", icon: "🎖️", name: "Borang G — e-Merit",
+    desc: "Borang permohonan e-Merit aktiviti pelajar.",
+    files: { pdf: "borang-g-merit.pdf" } },
+  { id: "borang-g-kupon", cat: "borang", icon: "🎟️", name: "Borang G — Kupon",
+    desc: "Borang permohonan kupon aktiviti pelajar.",
+    files: { pdf: "borang-g-kupon.pdf" } },
+  { id: "borang-h-sijil", cat: "borang", icon: "📜", name: "Borang H — Sijil",
+    desc: "Borang permohonan sijil aktiviti pelajar.",
+    files: { pdf: "borang-h-sijil.pdf" } },
+
+  { id: "surat-permohonan-program", cat: "surat", icon: "📨", name: "Surat Permohonan Program", ai: true,
+    desc: "Surat rasmi permohonan mengadakan program — format terkini 2026.",
+    files: { docx: "surat-permohonan-program.docx", pdf: "surat-permohonan-program.pdf" } },
+  { id: "rujukan-surat-menyurat", cat: "surat", icon: "📚", name: "Rujukan Surat Menyurat",
+    desc: "Rujukan lengkap format surat menyurat kelab pelajar 2026.",
+    files: { docx: "rujukan-surat-menyurat.docx", pdf: "rujukan-surat-menyurat.pdf" } },
+  { id: "letterhead-2026", cat: "surat", icon: "🏛️", name: "Letterhead UiTM 2026",
+    desc: "Letterhead rasmi UiTM Cawangan Pahang (Kampus Raub) 2026.",
+    files: { docx: "letterhead-2026.docx", pdf: "letterhead-2026.pdf" } },
+  { id: "arahan-penceramah", cat: "surat", icon: "🔎", name: "Arahan Semakan Penceramah",
+    desc: "Arahan semakan penceramah berserta senarai semak.",
+    files: { docx: "arahan-penceramah.docx", pdf: "arahan-penceramah.pdf" } },
+  { id: "memo-penyerahan-mc", cat: "surat", icon: "📤", name: "Memo Penyerahan MC",
+    desc: "Memo berkaitan penyerahan MC (minute circular) atau dokumen sokongan.",
+    files: { pdf: "memo-penyerahan-mc.pdf" } },
+  { id: "format-surat-2-helai", cat: "surat", icon: "📏", name: "Format Surat 2 Helai",
+    desc: "Contoh format surat rasmi 2 helai (2026).",
+    files: { pdf: "format-surat-2-helai.pdf" } },
+];
+
+// ================== NAVBAR ==================
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function renderNav() {
+  let h = `<a href="#/" class="navLink" data-route="/">🏠 Kertas Kerja AI <span class="ai">AI ✨</span></a>
+           <a href="#/word" class="navLink" data-route="/word">📝 Word Editor</a>`;
+  CATS.forEach((cat, ci) => {
+    const items = BORANGS.filter(b => b.cat === cat.id);
+    h += `
+      <button type="button" class="navGroupBtn ${ci === 0 ? 'open' : ''}" data-group="${cat.id}">
+        <span>${cat.icon} ${esc(cat.name)}</span><span class="chev">▾</span>
+      </button>
+      <div class="navGroup ${ci === 0 ? 'open' : ''}" id="group-${cat.id}">
+        ${items.map(b => `
+          <a href="#/borang/${b.id}" class="navLink" data-route="/borang/${b.id}">
+            ${esc(b.name)}${b.ai ? '<span class="ai">AI ✨</span>' : ''}
+          </a>`).join('')}
+      </div>`;
+  });
+  $('navList').innerHTML = h;
+  $('navList').querySelectorAll('.navGroupBtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.classList.toggle('open');
+      $('group-' + btn.dataset.group).classList.toggle('open');
+    });
+  });
+}
+
+function toggleNav(open) {
+  $('sidebar').classList.toggle('open', open);
+  $('navOverlay').classList.toggle('show', open);
+}
+$('navToggle').addEventListener('click', () => toggleNav(true));
+$('navClose').addEventListener('click', () => toggleNav(false));
+$('navOverlay').addEventListener('click', () => toggleNav(false));
+
+// ================== ROUTER ==================
+let PAGE_EDITOR = null;
+let PAGE_BORANG = null;
+
+function route() {
+  const hash = location.hash || '#/';
+  const m = hash.match(/^#\/borang\/(.+)$/);
+  let pageId, title;
+
+  PAGE_EDITOR = null;
+  PAGE_BORANG = null;
+
+  if (hash === '#/word') {
+    pageId = 'page-word'; title = 'Word Editor';
+    $('wordEditorBlank').innerHTML = 'Memuatkan editor<span class="dots"></span>';
+    PAGE_EDITOR = createEditor($('wordEditorBlank'), { name: 'Document' });
+  } else if (!m) {
+    pageId = 'page-utama'; title = 'Utama — Kertas Kerja AI';
+  } else {
+    const b = BORANGS.find(x => x.id === m[1]);
+    if (!b) { location.hash = '#/'; return; }
+    renderBorangPage(b);
+    pageId = 'page-borang'; title = b.name;
+    PAGE_BORANG = b;
+  }
+
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $(pageId).classList.add('active');
+  $('topTitle').textContent = title;
+  document.querySelectorAll('.navLink').forEach(a => {
+    a.classList.toggle('active', a.dataset.route === (m ? `/borang/${m[1]}` : (hash === '#/word' ? '/word' : '/')));
+  });
+  toggleNav(false);
+  window.scrollTo(0, 0);
+  if (!m && hash !== '#/word') loadDraftList();
+}
+
+function renderBorangPage(b) {
+  const cat = CATS.find(c => c.id === b.cat);
+  const hasEditor = b.files.docx && b.id !== 'kertas-kerja';
+  const dl = [];
+  if (b.files.docx) dl.push(`<a class="docx" href="/templates/${b.files.docx}" download>⬇️ Template .docx</a>`);
+  if (b.files.pdf) dl.push(`<a class="pdf" href="/templates/${b.files.pdf}" download>⬇️ Template .pdf</a>`);
+  const aiBadge = b.ai
+    ? `<span class="badge ok">🤖 Auto-fill AI: Sedia</span>`
+    : `<span class="badge soon">🚧 Auto-fill AI: Akan datang</span>`;
+
+  let h = `
+    <div class="card">
+      <div class="borang-head">
+        <div class="borang-icon">${b.icon}</div>
+        <div>
+          <h2 style="margin-bottom:6px;">${esc(b.name)}</h2>
+          <span class="badge">${cat.icon} ${esc(cat.name)}</span>
+          ${aiBadge}
+        </div>
+      </div>
+      <p style="line-height:1.6; margin:14px 0;">${esc(b.desc)}</p>
+      ${b.ai ? `
+        <div class="hintbox">✨ Auto-isi: pilih kertas kerja terdahulu → AI akan tulis kandungan borang ini → edit bila-bila sebelum muat turun.</div>` : `
+        <div class="hintbox">📌 Muat turun template asal atau edit terus dalam editor di bawah.</div>`}
+      <div class="dl">${dl.join('')}</div>
+    </div>`;
+
+  if (b.ai) {
+    h += `
+    <div class="card" id="autofillCard">
+      <h2>🤖 Auto-isi kandungan borang (AI)</h2>
+      <label>Pilih kertas kerja terdahulu <span class="hint">(data dipakai untuk isi borang)</span></label>
+      <select id="afDraft"><option value="">— Tiada / isi manual —</option></select>
+      <label>Tambahan / nota khas <span class="hint">(pilihan)</span></label>
+      <textarea id="afNota" rows="2" placeholder="Contoh: tumpukan kepada program khidmat masyarakat, bajet kecil sahaja"></textarea>
+      <button type="button" class="primary" id="afBtn" style="margin-top:14px;">✨ Jana & Masuk ke Editor</button>
+      <div class="status" id="afStatus">AI sedang menulis kandungan<span class="dots"></span></div>
+      <div class="error" id="afError"></div>
+    </div>`;
+  }
+
+  if (hasEditor) {
+    h += `
+    <div class="card">
+      <h2>✍️ Edit dalam pelayar (Word Editor)</h2>
+      <div class="hintbox">✍️ Edit mana-mana bahagian: format teks, jadual ⊞, gambar 🖼️, pemisah muka ✂️. Muat turun <b>DOCX</b> atau <b>PDF</b> bila dah siap — kandungan ikut apa yang awak edit.</div>
+      <div id="wordEditor" style="margin-top:14px;">Memuatkan template...<span class="dots"></span></div>
+    </div>`;
+  }
+
+  $('page-borang').innerHTML = h;
+
+  // populate draf utk autofill
+  if (b.ai) {
+    fetch('/api/drafts?t=' + Date.now()).then(r => r.json()).then(j => {
+      const sel = $('afDraft');
+      if (sel && j.drafts) {
+        j.drafts.forEach(d => {
+          const o = document.createElement('option');
+          o.value = d.id; o.textContent = (d.name || d.namaProgram || 'draf') + (d.kelab ? ' · ' + d.kelab : '');
+          sel.appendChild(o);
+        });
+      }
+    }).catch(() => {});
+    $('afBtn')?.addEventListener('click', async () => {
+      $('afBtn').disabled = true; $('afStatus').style.display = 'block'; $('afError').style.display = 'none';
+      try {
+        const res = await fetch('/api/autofill', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ borangId: b.id, draftId: $('afDraft').value, nota: $('afNota').value }) });
+        const j = await res.json();
+        if (!res.ok) throw new Error(j.error || 'Gagal');
+        if (PAGE_EDITOR) { PAGE_EDITOR.appendHTML(j.html); PAGE_EDITOR.scrollIntoEditor(); }
+        else throw new Error('Editor belum dibuka');
+        $('afStatus').textContent = '✅ Kandungan dimasuk ke editor — boleh edit sekarang!';
+        setTimeout(() => { $('afStatus').style.display = 'none'; $('afStatus').textContent = 'AI sedang menulis kandungan<span class="dots"></span>'; $('afStatus').innerHTML = 'AI sedang menulis kandungan<span class="dots"></span>'; }, 2600);
+      } catch (err) {
+        $('afError').textContent = '❌ ' + err.message; $('afError').style.display = 'block';
+      } finally { $('afBtn').disabled = false; $('afStatus').style.display = 'none'; }
+    });
+  }
+
+  // editor + template
+  if (hasEditor) {
+    PAGE_EDITOR = createEditor($('wordEditor'), { name: b.name });
+    fetch(`/api/template-html/${b.files.docx}`)
+      .then(r => r.json())
+      .then(j => {
+        if (j.ok) PAGE_EDITOR.setHTML(j.html);
+        else $('wordEditor').innerHTML = `<div class="error" style="display:block;">❌ ${esc(j.error)}</div>`;
+      })
+      .catch(e => { $('wordEditor').innerHTML = `<div class="error" style="display:block;">❌ ${esc(e.message)}</div>`; });
+  }
+}
+
+// ================== WORD EDITOR COMPONENT ==================
+function createEditor(container, opts = {}) {
+  container.innerHTML = `
+    <div class="wtoolbar">
+      <button data-cmd="undo" title="Undo">↶</button>
+      <button data-cmd="redo" title="Redo">↷</button>
+      <span class="wsep"></span>
+      <select data-tool="font" title="Font">
+        <option value="">Font</option>
+        <option value="Times New Roman">Times New Roman</option>
+        <option value="Arial">Arial</option>
+        <option value="Calibri">Calibri</option>
+        <option value="Courier New">Courier New</option>
+      </select>
+      <select data-tool="size" title="Saiz">
+        <option value="">Saiz</option>
+        <option value="1">8</option><option value="2">10</option><option value="3">12</option>
+        <option value="4">14</option><option value="5">18</option><option value="6">24</option><option value="7">36</option>
+      </select>
+      <button data-cmd="bold" style="font-weight:800;">B</button>
+      <button data-cmd="italic" style="font-style:italic;">I</button>
+      <button data-cmd="underline" style="text-decoration:underline;">U</button>
+      <input type="color" data-tool="fore" value="#000000" title="Warna teks">
+      <span class="wsep"></span>
+      <select data-tool="block" title="Gaya perenggan">
+        <option value="P">Normal</option>
+        <option value="H1">Tajuk 1</option>
+        <option value="H2">Tajuk 2</option>
+        <option value="H3">Tajuk 3</option>
+      </select>
+      <span class="wsep"></span>
+      <button data-cmd="insertUnorderedList" title="Senarai bullet">• —</button>
+      <button data-cmd="insertOrderedList" title="Senarai nombor">1. —</button>
+      <button data-cmd="justifyLeft" title="Kiri">⬅</button>
+      <button data-cmd="justifyCenter" title="Tengah">↔</button>
+      <button data-cmd="justifyRight" title="Kanan">➡</button>
+      <button data-cmd="justifyFull" title="Rata kanan-kiri">≡</button>
+      <span class="wsep"></span>
+      <button data-tool="table" title="Masuk jadual">⊞ Jadual</button>
+      <button data-tool="image" title="Masuk gambar">🖼️ Gambar</button>
+      <button data-tool="pagebreak" title="Pemisah muka surat">✂️ Pemisah Muka</button>
+      <span class="wsep"></span>
+      <button data-tool="openfile" title="Buka fail .docx sendiri">📂 Buka Fail</button>
+      <button data-cmd="removeFormat" title="Buang format">🧹</button>
+      <input type="file" accept=".docx,.doc" style="display:none" data-role="docinput">
+      <input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" data-role="imginput">
+    </div>
+    <div class="wname">Nama fail: <input data-role="docname" value="${esc(opts.name || 'Document')}" style="max-width:280px;"></div>
+    <div class="wpage" contenteditable="true" spellcheck="false"><p><br></p></div>
+    <div class="wfoot">
+      <button class="wbtn docx" data-dl="docx">⬇️ Muat turun DOCX</button>
+      <button class="wbtn pdf" data-dl="pdf">⬇️ Muat turun PDF</button>
+      <span class="wstat"></span>
+      <a class="wlink" data-role="dlLink" style="display:none" download></a>
+    </div>`;
+
+  const page = container.querySelector('.wpage');
+  const stat = container.querySelector('.wstat');
+  const dlLink = container.querySelector('[data-role="dlLink"]');
+  const docinput = container.querySelector('[data-role="docinput"]');
+  const imginput = container.querySelector('[data-role="imginput"]');
+  const nameInput = container.querySelector('[data-role="docname"]');
+
+  const focusPage = () => { page.focus(); };
+  const insert = (html) => { focusPage(); document.execCommand('insertHTML', false, html); };
+
+  container.querySelectorAll('button[data-cmd]').forEach(b => {
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.addEventListener('click', () => {
+      if (b.dataset.cmd === 'undo' || b.dataset.cmd === 'redo') return document.execCommand(b.dataset.cmd);
+      if (b.dataset.cmd === 'removeFormat') return document.execCommand(b.dataset.cmd);
+      focusPage();
+      document.execCommand(b.dataset.cmd, false, null);
+    });
+  });
+
+  container.querySelector('[data-tool="font"]').addEventListener('change', (e) => {
+    if (e.target.value) { focusPage(); document.execCommand('fontName', false, e.target.value); }
+    e.target.value = '';
+  });
+  container.querySelector('[data-tool="size"]').addEventListener('change', (e) => {
+    if (e.target.value) { focusPage(); document.execCommand('fontSize', false, e.target.value); }
+    e.target.value = '';
+  });
+  container.querySelector('[data-tool="fore"]').addEventListener('input', (e) => {
+    focusPage(); document.execCommand('foreColor', false, e.target.value);
+  });
+  container.querySelector('[data-tool="block"]').addEventListener('change', (e) => {
+    focusPage();
+    document.execCommand('formatBlock', false, e.target.value === 'P' ? 'p' : e.target.value);
+  });
+
+  container.querySelector('[data-tool="table"]').addEventListener('mousedown', e => e.preventDefault());
+  container.querySelector('[data-tool="table"]').addEventListener('click', () => {
+    const rows = parseInt(prompt('Bilangan baris?', '3'), 10) || 3;
+    const cols = parseInt(prompt('Bilangan kolum?', '3'), 10) || 3;
+    let t = '<table border="1">';
+    for (let r = 0; r < rows; r++) {
+      t += '<tr>' + '<td>&nbsp;</td>'.repeat(cols) + '</tr>';
+    }
+    insert(t + '</table><p><br></p>');
+  });
+
+  container.querySelector('[data-tool="image"]').addEventListener('mousedown', e => e.preventDefault());
+  container.querySelector('[data-tool="image"]').addEventListener('click', () => imginput.click());
+  imginput.addEventListener('change', () => {
+    const f = imginput.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => insert(`<img src="${rd.result}" style="max-width:100%;">`);
+    rd.readAsDataURL(f);
+    imginput.value = '';
+  });
+
+  container.querySelector('[data-tool="pagebreak"]').addEventListener('mousedown', e => e.preventDefault());
+  container.querySelector('[data-tool="pagebreak"]').addEventListener('click', () => {
+    insert('<div class="pagebreak" contenteditable="false"></div><p><br></p>');
+  });
+
+  container.querySelector('[data-tool="openfile"]').addEventListener('mousedown', e => e.preventDefault());
+  container.querySelector('[data-tool="openfile"]').addEventListener('click', () => docinput.click());
+  docinput.addEventListener('change', async () => {
+    const f = docinput.files[0];
+    if (!f) return;
+    stat.textContent = 'Menukar fail...';
+    try {
+      const fd = new FormData();
+      fd.append('file', f);
+      const res = await fetch('/api/doc-convert', { method: 'POST', body: fd });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || 'Gagal');
+      page.innerHTML = j.html;
+      if (j.name) nameInput.value = j.name;
+      stat.textContent = '✅ Fail dibuka — boleh edit sekarang';
+    } catch (err) {
+      stat.textContent = '❌ ' + err.message;
+    }
+    docinput.value = '';
+  });
+
+  async function download(kind) {
+    const btn = container.querySelector(`[data-dl="${kind}"]`);
+    btn.disabled = true;
+    stat.textContent = kind === 'pdf' ? 'Menjana PDF...' : 'Menjana DOCX...';
+    try {
+      const res = await fetch('/api/doc-save', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: nameInput.value || 'document', body: page.innerHTML }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || 'Gagal');
+      const file = kind === 'pdf' ? j.pdf : j.docx;
+      if (!file) throw new Error('PDF gagal dijana');
+      dlLink.href = '/outputs/' + file;
+      dlLink.setAttribute('download', file);
+      dlLink.textContent = '⬇️ ' + file;
+      dlLink.style.display = 'inline';
+      dlLink.click();
+      stat.textContent = '✅ Siap! Klik link sekali lagi jika tak termuat turun';
+    } catch (err) {
+      stat.textContent = '❌ ' + err.message;
+    }
+    btn.disabled = false;
+  }
+  container.querySelector('[data-dl="docx"]').addEventListener('click', () => download('docx'));
+  container.querySelector('[data-dl="pdf"]').addEventListener('click', () => download('pdf'));
+
+  return {
+    setHTML(html) { page.innerHTML = html; stat.textContent = '✅ Template dibuka — boleh edit'; },
+    appendHTML(html) { page.insertAdjacentHTML('beforeend', html); stat.textContent = '✅ Kandungan AI dimasuk'; },
+    scrollIntoEditor() { page.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+  };
+}
+
+window.addEventListener('hashchange', route);
+
+// ================== DRAF TERDAHULU ==================
+let CURRENT_DRAFT_ID = null;
+
+async function loadDraftList() {
+  const box = $('draftList');
+  if (!box) return;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const res = await fetch('/api/drafts?t=' + Date.now(), { signal: ctrl.signal });
+    clearTimeout(timer);
+    const j = await res.json();
+    if (!j.drafts.length) {
+      box.innerHTML = '<div class="hintbox" style="margin:0;">Tiada draf disimpan lagi. Draf pertama anda akan disimpan automatik selepas AI siap. 💾</div>';
+      return;
+    }
+    box.innerHTML = j.drafts.map(d => `
+      <div class="draftRow">
+        <div class="meta">
+          <b>${esc(d.name || d.namaProgram || '(tiada nama)')}</b>
+          <small>${esc(d.kelab || '')}${d.tarikh ? ' · ' + esc(d.tarikh) : ''} · disimpan ${esc((d.savedAt || '').slice(0, 16).replace('T', ' '))}</small>
+        </div>
+        <button type="button" class="btn-load" data-id="${esc(d.id)}">📂 Buka & sambung</button>
+      </div>`).join('');
+    box.querySelectorAll('.btn-load').forEach(b => b.addEventListener('click', () => openDraft(b.dataset.id)));
+  } catch (err) {
+    clearTimeout(timer);
+    box.innerHTML = `<div class="hintbox" style="margin:0;">⚠️ Gagal memuatkan senarai draf (${esc(err.name === 'AbortError' ? 'tamat masa' : 'sambungan')}). Pastikan server berjalan (<b>npm start</b>) di <b>http://localhost:3000</b>, lepas tu tekan muat semula di bawah.</div>
+      <button type="button" class="btn-sm" id="retryDrafts" style="margin-top:8px;">🔄 Cuba semula</button>`;
+    $('retryDrafts').addEventListener('click', () => {
+      box.innerHTML = 'Memuatkan senarai<span class="dots"></span>';
+      loadDraftList();
+    });
+  }
+}
+
+async function openDraft(id) {
+  try {
+    const res = await fetch('/api/drafts/' + encodeURIComponent(id));
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error);
+    DATA = j.data;
+    CURRENT_DRAFT_ID = j.id;
+    ['tetamu','jawatankuasa','aturcara','perbelanjaan','pendapatan','keperluanProgram','pemetaanPI','sdg','objektif'].forEach(k => { if (!Array.isArray(DATA[k])) DATA[k] = []; });
+    $('modelBadge').textContent = '📂 draf disimpan';
+    renderEditor(); updateLogoPreviews();
+    $('form').style.display = 'none';
+    $('editorCard').style.display = 'block';
+    $('editorCard').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) { alert('Gagal buka draf: ' + err.message); }
+}
+
+function updateLogoPreviews() {
+  ['logoKelab', 'logoSDG', 'logoKerjasama'].forEach(k => {
+    const box = $('prev' + k.charAt(0).toUpperCase() + k.slice(1));
+    if (!box) return;
+    box.innerHTML = DATA && DATA[k] ? `<img src="/uploads/${esc(DATA[k])}" alt="logo"> <button type="button" class="btn-sm btn-x" data-rmlogo="${k}">✕</button>` : '';
+  });
+}
+
+$('draftsCard').addEventListener('click', (e) => {
+  const rm = e.target.closest('[data-rmlogo]');
+  if (rm && DATA) { delete DATA[rm.dataset.rmlogo]; updateLogoPreviews(); }
+});
+
+$('editorCard').addEventListener('change', async (e) => {
+  const slot = e.target.closest('input[type="file"][data-logo]');
+  if (!slot || !slot.files || !slot.files[0]) return;
+  const fd = new FormData();
+  fd.append('logo', slot.files[0]);
+  slot.disabled = true;
+  try {
+    const res = await fetch('/api/upload', { method: 'POST', body: fd });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error);
+    DATA[slot.dataset.logo] = j.file;
+    updateLogoPreviews();
+  } catch (err) { alert('Upload gagal: ' + err.message); }
+  slot.value = ''; slot.disabled = false;
+});
+
+async function saveDraft() {
+  if (!DATA) return;
+  const res = await fetch('/api/drafts', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: CURRENT_DRAFT_ID, name: DATA.namaProgram, data: DATA }),
+  });
+  const j = await res.json();
+  if (res.ok) { CURRENT_DRAFT_ID = j.id; return j; }
+  throw new Error(j.error);
+}
+
+$('saveBtn')?.addEventListener('click', async () => {
+  $('saveBtn').disabled = true;
+  try {
+    const j = await saveDraft();
+    $('saveBtn').textContent = `✅ Disimpan (${(j.savedAt || '').slice(11, 16)})`;
+    setTimeout(() => { $('saveBtn').textContent = '💾 Simpan Draf'; loadDraftList(); }, 2500);
+  } catch (err) { alert('Simpan gagal: ' + err.message); }
+  $('saveBtn').disabled = false;
+});
+
+// ================== STEP 1 ==================
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('draftBtn').disabled = true; $('status').style.display = 'block';
+  $('error').style.display = 'none'; $('result').style.display = 'none'; $('editorCard').style.display = 'none';
+
+  const form = Object.fromEntries(new FormData($('form')).entries());
+  try {
+    const res = await fetch('/api/draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || 'Kesalahan tidak diketahui');
+    DATA = j.data;
+    CURRENT_DRAFT_ID = null;
+    ['tetamu','jawatankuasa','aturcara','perbelanjaan','pendapatan','keperluanProgram','pemetaanPI','sdg','objektif'].forEach(k => { if (!Array.isArray(DATA[k])) DATA[k] = []; });
+    $('modelBadge').textContent = '🤖 ' + j.model;
+    if (j.prompt) { $('promptBox').value = j.prompt; $('promptCard').style.display = 'block'; $('regenBtn').style.display = 'inline-block'; }
+    renderEditor(); updateLogoPreviews();
+    $('editorCard').style.display = 'block';
+    try { await saveDraft(); loadDraftList(); } catch {}
+    $('editorCard').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    $('error').textContent = '❌ ' + err.message; $('error').style.display = 'block';
+  } finally {
+    $('draftBtn').disabled = false; $('status').style.display = 'none';
+  }
+});
+
+// prompt sahaja (tanpa panggil AI)
+$('promptOnlyBtn').addEventListener('click', async () => {
+  const form = Object.fromEntries(new FormData($('form')).entries());
+  if (!form.namaProgram || !form.kelab) {
+    $('error').textContent = '❌ Isi nama program & nama kelab dulu untuk dapatkan prompt.'; $('error').style.display = 'block';
+    return;
+  }
+  $('error').style.display = 'none';
+  $('promptOnlyBtn').disabled = true;
+  try {
+    const res = await fetch('/api/prompt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || 'Gagal');
+    $('promptBox').value = j.prompt;
+    $('promptCard').style.display = 'block';
+    $('regenBtn').style.display = 'none';
+    $('promptCard').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    $('error').textContent = '❌ ' + err.message; $('error').style.display = 'block';
+  } finally {
+    $('promptOnlyBtn').disabled = false;
+  }
+});
+
+// salin prompt
+$('copyPromptBtn').addEventListener('click', async () => {
+  const text = $('promptBox').value;
+  try {
+    await navigator.clipboard.writeText(text);
+    $('copyPromptBtn').textContent = '✅ Disalin!';
+  } catch {
+    $('promptBox').select(); document.execCommand('copy');
+    $('copyPromptBtn').textContent = '✅ Disalin!';
+  }
+  setTimeout(() => { $('copyPromptBtn').textContent = '📋 Salin Prompt'; }, 2000);
+});
+
+// jana semula dengan prompt yang diedit
+$('regenBtn').addEventListener('click', async () => {
+  if (!DATA) return;
+  $('regenBtn').disabled = true;
+  const model = ($('modelSelect')?.value) || 'glm-5.3-flash';
+  $('status').style.display = 'block';
+  $('error').style.display = 'none';
+  try {
+    const res = await fetch('/api/draft', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ customPrompt: $('promptBox').value, namaProgram: DATA.namaProgram, kelab: DATA.kelab, model }) });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || 'Gagal');
+    DATA = j.data;
+    CURRENT_DRAFT_ID = null;
+    ['tetamu','jawatankuasa','aturcara','perbelanjaan','pendapatan','keperluanProgram','pemetaanPI','sdg','objektif'].forEach(k => { if (!Array.isArray(DATA[k])) DATA[k] = []; });
+    $('modelBadge').textContent = '🤖 ' + j.model;
+    if (j.prompt) $('promptBox').value = j.prompt;
+    renderEditor(); updateLogoPreviews();
+    try { await saveDraft(); loadDraftList(); } catch {}
+    $('status').textContent = '✅ Draf dijana semula!';
+    setTimeout(() => { $('status').style.display = 'none'; $('status').innerHTML = 'AI sedang menulis draf anda<span class="dots"></span>'; }, 2200);
+  } catch (err) {
+    $('error').textContent = '❌ ' + err.message; $('error').style.display = 'block';
+  } finally {
+    $('regenBtn').disabled = false; $('status').style.display = 'none';
+  }
+});
+
+// ================== EDITOR ==================
+function getPath(obj, path) { return path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj); }
+function setPath(obj, path, v) {
+  const keys = path.split('.'); const last = keys.pop();
+  const tgt = keys.reduce((o, k) => o[k], obj);
+  tgt[last] = v;
+}
+
+function field(label, path, val, opts = {}) {
+  if (opts.textarea) {
+    return `<label>${label}</label><textarea data-path="${path}" rows="${opts.rows || 3}">${esc(val)}</textarea>`;
+  }
+  return `<label>${label}</label><input data-path="${path}" value="${esc(val)}" placeholder="${esc(opts.ph || '')}">`;
+}
+
+function listSimple(arr, path, label) {
+  return arr.map((v, i) => `
+    <div class="editor-item">
+      <textarea data-path="${path}.${i}" rows="2" placeholder="${label}">${esc(v)}</textarea>
+      <div class="item-head"><button type="button" class="btn-sm btn-x" data-act="del" data-arr="${path}" data-idx="${i}">✕ Buang</button></div>
+    </div>`).join('') +
+    `<button type="button" class="btn-sm" data-act="add" data-arr="${path}" data-kind="simple">＋ Tambah ${label}</button>`;
+}
+
+function listObj(arr, path, cols, addLabel) {
+  const row = (item, i) => `
+    <div class="editor-item" style="grid-template-columns: repeat(${cols.length}, 1fr);">
+      ${cols.map(c => c.textarea
+        ? `<textarea data-path="${path}.${i}.${c.k}" rows="${c.rows || 2}" placeholder="${c.label}">${esc(item[c.k])}</textarea>`
+        : `<input data-path="${path}.${i}.${c.k}" value="${esc(item[c.k])}" placeholder="${c.label}">`).join('')}
+      <div class="item-head"><button type="button" class="btn-sm btn-x" data-act="del" data-arr="${path}" data-idx="${i}">✕ Buang</button></div>
+    </div>`;
+  return arr.map(row).join('') +
+    `<button type="button" class="btn-sm" data-act="add" data-arr="${path}" data-kind="obj" data-keys='${JSON.stringify(cols.map(c => c.k))}'>＋ Tambah ${addLabel}</button>`;
+}
+
+function money(n) {
+  const num = parseFloat(n);
+  return isNaN(num) ? '0.00' : num.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function renderEditor() {
+  const d = DATA;
+  let h = '';
+
+  h += `<h2 class="subcard-head">🧾 Maklumat Asas & Cover</h2><div class="subcard">`;
+  h += `<div class="row3">
+    ${field('Nama Program', 'namaProgram', d.namaProgram)}
+    ${field('Kelab / Persatuan', 'kelab', d.kelab)}
+    ${field('Dengan Kerjasama', 'kerjasama', d.kerjasama || '')}
+  </div>`;
+  h += `<div class="row3">
+    ${field('Nombor PI (cover)', 'nomborPI', d.nomborPI || '')}
+    ${field('Kampus', 'kampus', d.kampus || 'Raub')}
+    ${field('Moto (footer)', 'moto', d.moto || '')}
+  </div>`;
+  h += `<div class="row3">
+    ${field('Tarikh', 'tarikh', d.tarikh || '')}
+    ${field('Masa', 'tarikhMasa', d.tarikhMasa || '')}
+    ${field('Tempat', 'tempat', d.tempat || '')}
+  </div>`;
+  h += `<div class="row3">
+    ${field('Anjuran', 'anjuran', d.anjuran || '')}
+    ${field('Peringkat / Penglibatan', 'peringkat', d.peringkat || '')}
+    ${field('Kumpulan Sasaran', 'kumpulanSasaran', d.kumpulanSasaran || '')}
+  </div>`;
+  h += `<div class="row">
+    ${field('Pengarah Program', 'pengarahProgram', d.pengarahProgram || '')}
+    ${field('Penasihat Program', 'penasihatProgram', d.penasihatProgram || '')}
+  </div></div>`;
+
+  h += `<h2 class="subcard-head" style="margin-top:18px;">📝 Kandungan Utama</h2><div class="subcard">`;
+  h += field('1.0 TUJUAN', 'tujuan', d.tujuan || '', { textarea: true, rows: 4 });
+  h += field('2.0 LATAR BELAKANG (termasuk implikasi jika tidak dijalankan)', 'latarBelakang', d.latarBelakang || '', { textarea: true, rows: 5 });
+  h += field('5.0 KAEDAH PELAKSANAAN (cara + impak)', 'pelaksanaan', d.pelaksanaan || '', { textarea: true, rows: 4 });
+  h += field('9.0 PENUTUP', 'penutup', d.penutup || '', { textarea: true, rows: 4 });
+  h += `</div>`;
+
+  h += `<h2 class="subcard-head" style="margin-top:18px;">🎯 3.0 Objektif</h2><div class="subcard">${listSimple(d.objektif, 'objektif', 'Objektif')}</div>`;
+
+  h += `<h2 class="subcard-head" style="margin-top:18px;">👤 4.6 Tetamu Jemputan</h2><div class="subcard">${listObj(d.tetamu, 'tetamu', [
+    { k: 'nama', label: 'Nama' }, { k: 'jawatan', label: 'Jawatan' }, { k: 'peranan', label: 'Peranan (penceramah? perasmian?)' }
+  ], 'Tetamu')}</div>`;
+
+  h += `<h2 class="subcard-head" style="margin-top:18px;">👥 Lampiran I — Jawatankuasa</h2><div class="subcard">${listObj(d.jawatankuasa, 'jawatankuasa', [
+    { k: 'jawatan', label: 'Jawatan' }, { k: 'nama', label: 'Nama (xxxxx jika belum ada)' }
+  ], 'Jawatankuasa')}</div>`;
+
+  h += `<h2 class="subcard-head" style="margin-top:18px;">📊 7.0 Pemetaan PI HEP</h2><div class="subcard">${listObj(d.pemetaanPI, 'pemetaanPI', [
+    { k: 'no', label: 'No. PI (contoh: KPIB08)' }, { k: 'penerangan', label: 'Penerangan PI' }
+  ], 'PI')}</div>`;
+
+  h += `<h2 class="subcard-head" style="margin-top:18px;">🌍 8.0 SDG</h2><div class="subcard">${listObj(d.sdg, 'sdg', [
+    { k: 'no', label: 'No (contoh: 4)' }, { k: 'nama', label: 'Nama SDG' }, { k: 'penerangan', label: 'Kaitan dengan program', textarea: true, rows: 3 }
+  ], 'SDG')}</div>`;
+
+  h += `<h2 class="subcard-head" style="margin-top:18px;">🗓️ Lampiran II — Aturcara</h2>`;
+  d.aturcara.forEach((day, di) => {
+    h += `<div class="subcard"><h3>Hari ${di + 1}
+      <span><button type="button" class="btn-sm btn-x" data-act="del" data-arr="aturcara" data-idx="${di}">✕ Buang hari</button></span></h3>
+      ${field('Tarikh hari ini', `aturcara.${di}.tarikh`, day.tarikh || '')}`;
+    h += listObj(day.aktiviti, `aturcara.${di}.aktiviti`, [{ k: 'masa', label: 'Masa (8.00 am)' }, { k: 'aktiviti', label: 'Aktiviti (boleh banyak baris)', textarea: true, rows: 2 }], 'Aktiviti');
+    h += `</div>`;
+  });
+  h += `<button type="button" class="btn-sm" data-act="addDay">＋ Tambah hari</button>`;
+
+  h += `<h2 class="subcard-head" style="margin-top:18px;">💰 Lampiran III — Anggaran Perbelanjaan</h2>`;
+  d.perbelanjaan.forEach((kat, ki) => {
+    const total = (kat.item || []).reduce((s, it) => s + (parseFloat(it.rmUnit) || 0) * (parseFloat(it.kuantiti) || 0), 0);
+    h += `<div class="subcard"><h3>${esc(kat.kategori || 'KATEGORI')} — RM ${money(total)}
+      <span><button type="button" class="btn-sm btn-x" data-act="del" data-arr="perbelanjaan" data-idx="${ki}">✕ Buang kategori</button></span></h3>
+      ${field('Nama kategori', `perbelanjaan.${ki}.kategori`, kat.kategori || '')}`;
+    h += listObj(kat.item, `perbelanjaan.${ki}.item`, [
+      { k: 'perkara', label: 'Perkara' }, { k: 'rmUnit', label: 'RM (1 unit)' }, { k: 'kuantiti', label: 'Kuantiti' }
+    ], 'Item');
+    h += `</div>`;
+  });
+  h += `<button type="button" class="btn-sm" data-act="addKat">＋ Tambah kategori</button>`;
+
+  h += `<h2 class="subcard-head" style="margin-top:18px;">📥 Anggaran Pendapatan <span class="hint">(kosongkan senarai = bahagian ini dibuang dari dokumen)</span></h2><div class="subcard">${listObj(d.pendapatan, 'pendapatan', [
+    { k: 'perkara', label: 'Perkara' }, { k: 'rm', label: 'RM' }, { k: 'kuantiti', label: 'Kuantiti' }, { k: 'jumlah', label: 'Jumlah (RM)' }
+  ], 'Pendapatan')}</div>`;
+
+  h += `<h2 class="subcard-head" style="margin-top:18px;">🪑 Keperluan Program <span class="hint">(kosongkan senarai = bahagian ini dibuang)</span></h2><div class="subcard">${listObj(d.keperluanProgram, 'keperluanProgram', [
+    { k: 'perkara', label: 'Perkara' }, { k: 'kuantiti', label: 'Kuantiti' }, { k: 'bahagian', label: 'Bahagian (Unit Fasiliti dll)' }, { k: 'tarikh', label: 'Tarikh' }
+  ], 'Keperluan')}</div>`;
+
+  $('editor').innerHTML = h;
+}
+
+$('editor').addEventListener('input', (e) => {
+  const path = e.target.dataset.path;
+  if (!path || !DATA) return;
+  setPath(DATA, path, e.target.value);
+});
+
+$('editor').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn || !DATA) return;
+  const act = btn.dataset.act;
+
+  if (act === 'add' || act === 'del') {
+    const arrPath = btn.dataset.arr;
+    const arr = getPath(DATA, arrPath);
+    if (act === 'del') {
+      const idx = parseInt(btn.dataset.idx, 10);
+      const parentPath = arrPath.split('.');
+      const last = parentPath.pop();
+      const parent = parentPath.length ? getPath(DATA, parentPath.join('.')) : DATA;
+      parent[last].splice(idx, 1);
+    } else if (btn.dataset.kind === 'simple') {
+      arr.push(' ');
+    } else if (btn.dataset.kind === 'obj') {
+      const obj = {}; JSON.parse(btn.dataset.keys).forEach(k => obj[k] = '');
+      arr.push(obj);
+    }
+    renderEditor();
+  } else if (act === 'addDay') {
+    DATA.aturcara.push({ tarikh: '', aktiviti: [{ masa: '', aktiviti: '' }] });
+    renderEditor();
+  } else if (act === 'addKat') {
+    DATA.perbelanjaan.push({ kategori: 'LAIN-LAIN', item: [{ perkara: '', rmUnit: '', kuantiti: '' }] });
+    renderEditor();
+  }
+});
+
+// ================== STEP 2 -> GENERATE ==================
+$('genBtn').addEventListener('click', async () => {
+  $('genBtn').disabled = true; $('status2').style.display = 'block';
+  $('error2').style.display = 'none'; $('result').style.display = 'none';
+  try {
+    const res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: DATA }) });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || 'Kesalahan tidak diketahui');
+    $('dlDocx').href = '/outputs/' + j.docx;
+    const dlPdf = $('dlPdf');
+    if (j.pdf) { dlPdf.href = '/outputs/' + j.pdf; dlPdf.style.display = ''; }
+    else { dlPdf.style.display = 'none'; }
+    $('result').style.display = 'block';
+    try { await saveDraft(); loadDraftList(); } catch {}
+    $('result').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    $('error2').textContent = '❌ ' + err.message; $('error2').style.display = 'block';
+  } finally {
+    $('genBtn').disabled = false; $('status2').style.display = 'none';
+  }
+});
+
+// ================== INIT ==================
+let DATA = null;
+renderNav();
+route();
+</script>
+</body>
+</html>
