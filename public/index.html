@@ -398,7 +398,7 @@
   <div class="page" id="page-krisa">
     <div class="card">
       <h2>🔒 Mod KRISA — Dokumentasi Sistem (D01–D18)</h2>
-      <div class="hintbox">🔐 Mod tersembunyi beta. Dokumen mengikut garis panduan <b>KRISA (Jabatan Digital Negara)</b> — templat rasmi D01–D18 dikekalkan 100%, AI isi kandungan ikut projek.</div>
+      <div class="hintbox">🔐 Mod tersembunyi beta. Dokumen mengikut garis panduan <b>KRISA (Jabatan Digital Negara)</b> — templat rasmi D01–D18 dikekalkan 100%, AI isi kandungan ikut projek. <b>Aktifkan mod tersembunyi: ketik logo 3 kali.</b></div>
 
       <h2 style="margin-top:18px;">📁 Maklumat Projek</h2>
       <div class="row">
@@ -564,7 +564,7 @@ const BORANGS = [
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// ===== 🔒 Mod tersembunyi: ketik logo 3 kali =====
+// ===== 🔒 Mod tersembunyi: ketik logo 3 kali (KRISA + Pertandingan) =====
 let krisaTaps = 0, krisaTapTimer = null;
 document.querySelector('.side-head b').addEventListener('click', () => {
   krisaTaps++;
@@ -575,22 +575,25 @@ document.querySelector('.side-head b').addEventListener('click', () => {
     if (!localStorage.getItem('kk_krisa')) {
       localStorage.setItem('kk_krisa', '1');
       renderNav();
-      alert('🔒 Mod KRISA (beta) diaktifkan! Menu baru muncul dalam sidebar.');
+      alert('🔒 Mod tersembunyi diaktifkan! (KRISA & Pertandingan Inovasi)');
     } else {
       localStorage.removeItem('kk_krisa');
       renderNav();
-      alert('🔓 Mod KRISA dimatikan.');
+      alert('🔓 Mod tersembunyi dimatikan.');
     }
   }
 });
 
-const krisaMode = () => localStorage.getItem('kk_krisa') === '1';
+const hiddenMode = () => localStorage.getItem('kk_krisa') === '1';
+const krisaMode = hiddenMode; // nama lama
 
 function renderNav() {
-  let h = `<a href="#/" class="navLink" data-route="/">🏠 Kertas Kerja AI <span class="ai">AI ✨</span></a>
-           <a href="#/pertandingan" class="navLink" data-route="/pertandingan">🏆 Pertandingan Inovasi <span class="ai">AI ✨</span></a>
-           <a href="#/word" class="navLink" data-route="/word">📝 Word Editor</a>`;
-  if (krisaMode()) h += `<a href="#/krisa" class="navLink" data-route="/krisa">🔒 KRISA <span class="ai">beta</span></a>`;
+  let h = `<a href="#/" class="navLink" data-route="/">🏠 Kertas Kerja AI <span class="ai">AI ✨</span></a>`;
+  if (hiddenMode()) {
+    h += `<a href="#/pertandingan" class="navLink" data-route="/pertandingan">🏆 Pertandingan Inovasi <span class="ai">AI ✨</span></a>
+          <a href="#/word" class="navLink" data-route="/word">📝 Word Editor</a>
+          <a href="#/krisa" class="navLink" data-route="/krisa">🔒 KRISA <span class="ai">beta</span></a>`;
+  }
   CATS.forEach((cat, ci) => {
     const items = BORANGS.filter(b => b.cat === cat.id);
     h += `
@@ -639,10 +642,12 @@ function route() {
   PAGE_BORANG = null;
 
   if (hash === '#/word') {
+    if (!hiddenMode()) { location.hash = '#/'; return; }
     pageId = 'page-word'; title = 'Word Editor';
     $('wordEditorBlank').innerHTML = 'Memuatkan editor<span class="dots"></span>';
     PAGE_EDITOR = createEditor($('wordEditorBlank'), { name: 'Document' });
   } else if (hash === '#/pertandingan') {
+    if (!hiddenMode()) { location.hash = '#/'; return; }
     pageId = 'page-pd'; title = '🏆 Pertandingan Inovasi';
   } else if (hash === '#/krisa') {
     pageId = 'page-krisa'; title = '🔒 KRISA (beta)';
