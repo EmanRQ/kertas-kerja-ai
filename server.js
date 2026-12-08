@@ -9,6 +9,7 @@ const { execFile } = require("child_process");
 const { callAI, parseKertasKerja, chat, DEFAULT_MODEL } = require("./src/ai-client");
 const { SYSTEM_PROMPT, buildUserPrompt } = require("./src/hep/prompt");
 const krisa = require("./src/krisa/krisa");
+const ptd = require("./src/pertandingan/pertandingan.js");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -447,6 +448,110 @@ app.post("/api/krisa/generate", async (req, res) => {
 });
 
 app.get("/api/models-default", (req, res) => res.json({ model: DEFAULT_MODEL }));
+
+// ================== MODUL PERTANDINGAN INOVASI ==================
+const PD_OUT = ptd.OUTPUTS;
+
+app.get("/pertandingan-outputs/:name", (req, res) => {
+  const name = path.basename(req.params.name);
+  const file = path.join(PD_OUT, name);
+  if (!fs.existsSync(file)) return res.status(404).send("Fail tiada");
+  res.download(file);
+});
+
+// upload folder projek (webkitdirectory) - simpan & analisis
+const upFolder = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024, files: 40 },
+});
+
+app.post("/api/pertandingan/upload", upFolder.array("files", 40), (req, res) => {
+  try {
+    const pid = (req.body.pid && /^[\w-]+$/.test(req.body.pid)) ? req.body.pid : `pd${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const dir = path.join(ptd.UPLOADS, pid);
+    fs.mkdirSync(dir, { recursive: true });
+    let saved = 0;
+    for (const f of req.files || []) {
+      const safe = path.basename(f.originalname).replace(/[^\w\.\- ()]/g, "_");
+      fs.writeFileSync(path.join(dir, safe), f.buffer);
+      saved++;
+    }
+    const project = {
+      namaProjek: req.body.namaProjek || "",
+      kategori: req.body.kategori || "",
+      masalah: req.body.masalah || "",
+      penyelesaian: req.body.penyelesaian || "",
+      team: req.body.team || "",
+      nota: req.body.nota || "",
+    };
+    const summary = ptd.summarizeFolder(dir);
+    fs.writeFileSync(path.join(ptd.PROJECTS, `${pid}.json`), JSON.stringify({ id: pid, savedAt: new Date().toISOString(), project, summary: { jumlahFail: summary.jumlahFail, images: summary.images.length, textFiles: summary.textFiles }, data: { ...project, summary } }, null, 2), "utf-8");
+    res.json({ ok: true, pid, saved, summary: { jumlahFail: summary.jumlahFail, images: summary.images, docs: summary.docs, textFiles: summary.textFiles, senaraiFail: summary.senaraiFail.slice(0, 40) } });
+  } catch (err) {
+    console.error("pd upload error:", err);
+    res.status(500).json({ error: String(err.message || err) });
+  }
+});
+
+// jana abstract + extended abstract (AI)
+app.post("/api/pertandingan/generate", async (req, res) => {
+  const apiKey = process.env.OPENCODE_API_KEY;
+  if (!apiKey) return res.status(500).json({ error: "OPENCODE_API_KEY tiada dalam .env" });
+  const { pid, project, lang, model } = req.body || {};
+  if (!project || !project.namaProjek) return res.status(400).json({ error: "Nama projek wajib." });
+  try {
+    let folderSummary = null;
+    if (pid && fs.existsSync(path.join(ptd.UPLOADS, pid))) {
+      folderSummary = ptd.summarizeFolder(path.join(ptd.UPLOADS, pid));
+    }
+    const { draft, prompt } = await ptd.generate({ project, folderSummary, lang, apiKey, model: model || undefined });
+    const savedPid = pid || `pd${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    fs.writeFileSync(path.join(ptd.PROJECTS, `${savedPid}.json`), JSON.stringify({ id: savedPid, savedAt: new Date().toISOString(), project, draft }, null, 2), "utf-8");
+    res.json({ ok: true, pid: savedPid, draft, prompt });
+  } catch (err) {
+    console.error("pd generate error:", err);
+    res.status(500).json({ error: String(err.message || err) });
+  }
+});
+
+// bina DOCX + PDF daripada draf (yang diedit)
+app.post("/api/pertandingan/docx", async (req, res) => {
+  try {
+    const { draft } = req.body || {};
+    if (!draft || !draft.abstract) return res.status(400).json({ error: "Draf tiada." });
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pd_"));
+    const jsonPath = path.join(tmp, "draft.json");
+    fs.writeFileSync(jsonPath, JSON.stringify(draft, null, 2), "utf-8");
+    const out = await new Promise((resolve, reject) => {
+      execFile(PYTHON, [path.join(__dirname, "src", "pertandingan", "build_doc.py"), jsonPath, tmp], { timeout: 120000 }, (err, stdout, stderr) => {
+        if (err) return reject(new Error("build_doc gagal: " + (stderr || err.message)));
+        const m = String(stdout).match(/OK\|(.+?)\|(.+)/);
+        if (!m) return reject(new Error("build_doc output tidak dikenali"));
+        resolve({ abstract: m[1].trim(), extended: m[2].trim() });
+      });
+    });
+    const files = {};
+    for (const kind of ["abstract", "extended"]) {
+      const docxSrc = out[kind];
+      const name = path.basename(docxSrc);
+      fs.copyFileSync(docxSrc, path.join(PD_OUT, name));
+      files[kind] = { docx: name, pdf: null };
+      try {
+        const pdfTmp = await new Promise((resolve, reject) => {
+          const profile = "file:///" + path.join(os.tmpdir(), `lo_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`).replace(/\\/g, "/");
+          execFile(SOFFICE, ["--headless", `-env:UserInstallation=${profile}`, "--convert-to", "pdf", "--outdir", tmp, docxSrc], { timeout: 120000 }, (err) => err ? reject(err) : resolve());
+        });
+        const pdfName = name.replace(/\.docx$/i, ".pdf");
+        fs.copyFileSync(path.join(tmp, pdfName), path.join(PD_OUT, pdfName));
+        files[kind].pdf = pdfName;
+      } catch (e) { console.error("pd pdf:", e.message); }
+    }
+    res.json({ ok: true, files });
+  } catch (err) {
+    console.error("pd docx error:", err);
+    res.status(500).json({ error: String(err.message || err) });
+  }
+});
 
 app.listen(PORT, () => {
   console.log(`✅ Kertas Kerja AI berjalan: http://localhost:${PORT}`);

@@ -303,6 +303,97 @@
     </div>
   </div>
 
+  <!-- ================== PAGE: PERTANDINGAN INOVASI ================== -->
+  <div class="page" id="page-pd">
+    <div class="card">
+      <h2>🏆 Pertandingan Inovasi — Abstract & Extended Abstract</h2>
+      <div class="hintbox">💡 Masukkan maklumat projek + <b>muat naik folder projek</b> (kod, gambar, dokumen — pilih folder sahaja). AI akan membaca kod dan menulis abstract ikut format pertandingan (maks 250 patah perkataan).</div>
+
+      <h2 style="margin-top:18px;">1️⃣ Maklumat Projek</h2>
+      <div class="row">
+        <div>
+          <label>Nama Projek <span class="hint">(wajib)</span></label>
+          <input id="pd_nama" placeholder="Contoh: Sistem Tempahan Fasiliti Kolej (SISFAK)">
+        </div>
+        <div>
+          <label>Kategori / Track</label>
+          <select id="pd_kategori">
+            <option>AI & Smart Technology</option>
+            <option>Education & Digital Learning</option>
+            <option>Sustainability & Environmental Innovation</option>
+            <option>Creative Product, Service & Social Innovation</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Masalah Yang Diselesaikan <span class="hint">(ringkas)</span></label>
+          <textarea id="pd_masalah" rows="2" placeholder="Proses manual lambat, tiada rekod, dll."></textarea>
+        </div>
+        <div>
+          <label>Penyelesaian / Idea <span class="hint">(ringkas)</span></label>
+          <textarea id="pd_penyelesaian" rows="2" placeholder="Sistem web yang..."></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Pasukan</label>
+          <input id="pd_team" placeholder="Eman Rifqie, Ali, Abu — seliaan: Dr. X">
+        </div>
+        <div>
+          <label>Bahasa Output</label>
+          <select id="pd_lang">
+            <option value="Bahasa Melayu">Bahasa Melayu</option>
+            <option value="English">English</option>
+          </select>
+        </div>
+      </div>
+      <label>Nota Tambahan <span class="hint">(pilihan)</span></label>
+      <textarea id="pd_nota" rows="2" placeholder="Apa-apa yang AI patut tahu"></textarea>
+
+      <label style="margin-top:16px;">📂 Folder Projek <span class="hint">(kod, gambar, dokumen — optional tapi sangat membantu AI)</span></label>
+      <input type="file" id="pd_folder" webkitdirectory multiple>
+      <div id="pd_folderInfo" class="hintbox" style="display:none; margin-top:10px;"></div>
+
+      <button type="button" class="primary" id="pd_generateBtn" style="margin-top:14px;">🤖 Jana Abstract & Extended Abstract</button>
+      <div class="status" id="pd_status">AI sedang menganalisis projek & menulis<span class="dots"></span></div>
+      <div class="error" id="pd_error"></div>
+    </div>
+
+    <!-- ===== FASA 2: EDIT ===== -->
+    <div class="card" id="pd_editCard" style="display:none;">
+      <h2>2️⃣ Edit Draf — semua boleh diubah <span class="badge" id="pd_modelBadge"></span></h2>
+      <div class="hintbox">✍️ Edit teks di bawah. Pengira patah perkataan abstract automatik (had pertandingan: 250). Lepas siap, jana fail di bawah.</div>
+
+      <label>Tajuk Projek</label>
+      <input id="pd_tajuk" oninput="PD_DRAFT.tajuk = this.value">
+
+      <label>Abstract <span class="hint">— SATU perenggan</span></label>
+      <textarea id="pd_abstract" rows="10" oninput="PD_DRAFT.abstract = this.value; updateWordCount();"></textarea>
+      <div id="pd_wordcount" style="font-weight:700; margin-top:6px;"></div>
+
+      <label>Kata Kunci <span class="hint">(pisah dengan koma, maks 5)</span></label>
+      <input id="pd_keywords" oninput="PD_DRAFT.keywords = this.value.split(',').map(s=>s.trim()).filter(Boolean)">
+
+      <h2 style="margin-top:22px;">Extended Abstract — seksyen</h2>
+      <div id="pd_extSections"></div>
+      <button type="button" class="btn-sm" id="pd_addSection" style="margin-top:8px;">＋ Tambah seksyen</button>
+
+      <div class="actions">
+        <button type="button" class="btn-sm" id="pd_regenBtn" style="padding:12px 18px;">🔁 Jana semula dengan AI</button>
+        <button type="button" class="primary" id="pd_docxBtn" style="margin-top:10px;">📄 Jana DOCX + PDF (Abstract & Extended)</button>
+        <div class="status" id="pd_status2">Menjana dokumen<span class="dots"></span></div>
+        <div class="error" id="pd_error2"></div>
+        <div class="dl" id="pd_dl" style="display:none; margin-top:14px;">
+          <a class="docx" id="pd_dlAbstractDocx" download>⬇️ Abstract .docx</a>
+          <a class="pdf" id="pd_dlAbstractPdf" download>⬇️ Abstract .pdf</a>
+          <a class="docx" id="pd_dlExtDocx" download>⬇️ Extended .docx</a>
+          <a class="pdf" id="pd_dlExtPdf" download>⬇️ Extended .pdf</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================== PAGE: KRISA (hidden/beta) ================== -->
   <div class="page" id="page-krisa">
     <div class="card">
@@ -497,6 +588,7 @@ const krisaMode = () => localStorage.getItem('kk_krisa') === '1';
 
 function renderNav() {
   let h = `<a href="#/" class="navLink" data-route="/">🏠 Kertas Kerja AI <span class="ai">AI ✨</span></a>
+           <a href="#/pertandingan" class="navLink" data-route="/pertandingan">🏆 Pertandingan Inovasi <span class="ai">AI ✨</span></a>
            <a href="#/word" class="navLink" data-route="/word">📝 Word Editor</a>`;
   if (krisaMode()) h += `<a href="#/krisa" class="navLink" data-route="/krisa">🔒 KRISA <span class="ai">beta</span></a>`;
   CATS.forEach((cat, ci) => {
@@ -550,6 +642,8 @@ function route() {
     pageId = 'page-word'; title = 'Word Editor';
     $('wordEditorBlank').innerHTML = 'Memuatkan editor<span class="dots"></span>';
     PAGE_EDITOR = createEditor($('wordEditorBlank'), { name: 'Document' });
+  } else if (hash === '#/pertandingan') {
+    pageId = 'page-pd'; title = '🏆 Pertandingan Inovasi';
   } else if (hash === '#/krisa') {
     pageId = 'page-krisa'; title = '🔒 KRISA (beta)';
     if (!krisaMode()) { location.hash = '#/'; return; }
@@ -568,7 +662,11 @@ function route() {
   $(pageId).classList.add('active');
   $('topTitle').textContent = title;
   document.querySelectorAll('.navLink').forEach(a => {
-    const r = m ? `/borang/${m[1]}` : (hash === '#/word' ? '/word' : (hash === '#/krisa' ? '/krisa' : '/'));
+    let r = '/';
+    if (m) r = `/borang/${m[1]}`;
+    else if (hash === '#/word') r = '/word';
+    else if (hash === '#/krisa') r = '/krisa';
+    else if (hash === '#/pertandingan') r = '/pertandingan';
     a.classList.toggle('active', a.dataset.route === r);
   });
   toggleNav(false);
@@ -1232,6 +1330,139 @@ $('genBtn').addEventListener('click', async () => {
 let DATA = null;
 renderNav();
 route();
+
+// ================== 🏆 PERTANDINGAN INOVASI ==================
+let PD_DRAFT = null, PD_PID = null;
+
+const pdFields = { namaProjek: 'pd_nama', masalah: 'pd_masalah', penyelesaian: 'pd_penyelesaian', team: 'pd_team', nota: 'pd_nota' };
+function pdProject() {
+  const d = {};
+  Object.entries(pdFields).forEach(([k, id]) => d[k] = $(id).value.trim());
+  d.kategori = $('pd_kategori').value;
+  return d;
+}
+
+$('pd_folder').addEventListener('change', () => {
+  const files = [...$('pd_folder').files];
+  const info = $('pd_folderInfo');
+  if (!files.length) { info.style.display = 'none'; return; }
+  const totalMB = (files.reduce((s, f) => s + f.size, 0) / 1048576).toFixed(1);
+  const imgs = files.filter(f => /\.(png|jpe?g|webp|gif)$/i.test(f.name)).length;
+  info.style.display = 'block';
+  info.innerHTML = `📦 <b>${files.length} fail</b> (${totalMB} MB) — ${imgs} gambar<br><small>${esc(files.slice(0, 8).map(f => f.webkitRelativePath || f.name).join(' · '))}${files.length > 8 ? ' ...' : ''}</small>`;
+  if (files.length > 40) { info.innerHTML += '<br>⚠️ Had 40 fail — hanya 40 pertama akan dimuat naik.'; }
+});
+
+$('pd_generateBtn').addEventListener('click', async () => {
+  $('pd_generateBtn').disabled = true; $('pd_status').style.display = 'block';
+  $('pd_error').style.display = 'none'; $('pd_editCard').style.display = 'none';
+  try {
+    // 1) upload folder jika ada
+    const files = [...$('pd_folder').files].slice(0, 40);
+    let pid = PD_PID;
+    if (files.length) {
+      $('pd_status').innerHTML = `Memuat naik ${files.length} fail<span class="dots"></span>`;
+      const fd = new FormData();
+      if (pid) fd.append('pid', pid);
+      files.forEach(f => fd.append('files', f, f.name));
+      const info = pdProject();
+      Object.entries(info).forEach(([k, v]) => fd.append(k, v));
+      const upRes = await fetch('/api/pertandingan/upload', { method: 'POST', body: fd });
+      const up = await upRes.json();
+      if (!upRes.ok) throw new Error(up.error || 'Upload gagal');
+      pid = up.pid; PD_PID = pid;
+    }
+    // 2) jana dengan AI
+    $('pd_status').innerHTML = '🤖 AI sedang membaca projek & menulis abstract<span class="dots"></span>';
+    const res = await fetch('/api/pertandingan/generate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pid, project: pdProject(), lang: $('pd_lang').value, model: ($('modelSelect')?.value || 'glm-5.3-flash') }),
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || 'Gagal');
+    PD_DRAFT = j.draft; PD_PID = j.pid || pid;
+    $('pd_modelBadge').textContent = '🤖 ' + (($('modelSelect')?.value) || 'glm-5.3-flash');
+    renderPdEditor();
+    $('pd_editCard').style.display = 'block';
+    $('pd_editCard').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    $('pd_error').textContent = '❌ ' + err.message; $('pd_error').style.display = 'block';
+  } finally {
+    $('pd_generateBtn').disabled = false; $('pd_status').style.display = 'none';
+    $('pd_status').innerHTML = 'AI sedang menganalisis projek & menulis<span class="dots"></span>';
+  }
+});
+
+function updateWordCount() {
+  const n = ($('pd_abstract').value.trim().match(/\S+/g) || []).length;
+  const wc = $('pd_wordcount');
+  wc.textContent = `${n} / 250 patah perkataan`;
+  wc.style.color = n > 250 ? '#b03030' : '#237a37';
+}
+
+function renderPdEditor() {
+  $('pd_tajuk').value = PD_DRAFT.tajuk || '';
+  $('pd_abstract').value = PD_DRAFT.abstract || '';
+  $('pd_keywords').value = (PD_DRAFT.keywords || []).join(', ');
+  updateWordCount();
+  const ext = PD_DRAFT.extended || {};
+  const box = $('pd_extSections');
+  box.innerHTML = Object.entries(ext).map(([k, v], i) => `
+    <div class="subcard">
+      <input data-extk="${i}" value="${esc(k)}" style="font-weight:700;">
+      <textarea data-extv="${i}" rows="4" style="margin-top:6px;">${esc(v)}</textarea>
+      <div class="item-head"><button type="button" class="btn-sm btn-x" data-extdel="${i}">✕ Buang</button></div>
+    </div>`).join('') +
+    `<button type="button" class="btn-sm" id="pd_addSec2">＋ Tambah seksyen</button>`;
+  syncExtListeners();
+}
+
+let extOrder = [];
+function syncExtListeners() {
+  const ext = PD_DRAFT.extended;
+  extOrder = Object.keys(ext);
+  $('pd_extSections').querySelectorAll('[data-extk]').forEach(inp => inp.addEventListener('input', () => {
+    const i = +inp.dataset.extk, newK = inp.value, oldK = extOrder[i];
+    if (newK && newK !== oldK && !ext[newK]) { ext[newK] = ext[oldK]; delete ext[oldK]; extOrder[i] = newK; }
+  }));
+  $('pd_extSections').querySelectorAll('[data-extv]').forEach(t => t.addEventListener('input', () => { ext[extOrder[+t.dataset.extv]] = t.value; }));
+  $('pd_extSections').querySelectorAll('[data-extdel]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.extdel; delete ext[extOrder[i]]; renderPdEditor();
+  }));
+  $('pd_addSec2').addEventListener('click', () => {
+    const k = 'SEKSYEN BAHARU'; ext[k] = ''; renderPdEditor();
+  });
+}
+$('pd_addSection').addEventListener('click', () => {
+  if (!PD_DRAFT) return;
+  PD_DRAFT.extended['SEKSYEN BAHARU'] = ''; renderPdEditor();
+});
+
+$('pd_regenBtn').addEventListener('click', () => $('pd_generateBtn').click());
+
+$('pd_docxBtn').addEventListener('click', async () => {
+  $('pd_docxBtn').disabled = true; $('pd_status2').style.display = 'block';
+  $('pd_error2').style.display = 'none';
+  try {
+    const res = await fetch('/api/pertandingan/docx', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ draft: PD_DRAFT }),
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || 'Gagal');
+    $('pd_dlAbstractDocx').href = '/pertandingan-outputs/' + j.files.abstract.docx;
+    $('pd_dlAbstractPdf').href = '/pertandingan-outputs/' + j.files.abstract.pdf;
+    $('pd_dlExtDocx').href = '/pertandingan-outputs/' + j.files.extended.docx;
+    $('pd_dlExtPdf').href = '/pertandingan-outputs/' + j.files.extended.pdf;
+    ['pd_dlAbstractPdf','pd_dlExtPdf','pd_dlAbstractDocx','pd_dlExtDocx'].forEach(id => { $(id).style.display = j.files.abstract.pdf ? '' : 'none'; });
+    $('pd_dl').style.display = 'flex';
+    $('pd_dl').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    $('pd_error2').textContent = '❌ ' + err.message; $('pd_error2').style.display = 'block';
+  } finally {
+    $('pd_docxBtn').disabled = false; $('pd_status2').style.display = 'none';
+  }
+});
 
 // ================== 🔒 KRISA PAGE ==================
 const K_FIELDS = ['namaSistem','agensi','ketuaProjek','ahliPasukan','objektif','skop','modul','teknologi','db','modelProses','tarikhMula','tarikhAkhir','versi','nota'];

@@ -55,12 +55,16 @@ src/krisa/                ← [MODUL KRISA] dokumentasi D01-D18 (tersembunyi/bet
   krisa.js                ← senarai dokumen, outline, penjanaan
   fill_krisa.py           ← enjin generik isi templat JDN
   krisa_outline.py        ← ekstrak struktur seksyen templat
+src/pertandingan/         ← [MODUL PERTANDINGAN] abstract & extended abstract
+  pertandingan.js         ← analisis folder projek + penjanaan AI
+  build_doc.py            ← bina DOCX format pertandingan
 public/index.html         ← UI penuh (SPA: utama, borang, word editor, krisa hidden)
 assets/template-demo2026.docx   ← [HEP] template rasmi DEM 2026
 assets/templates/         ← [HEP] template semua borang lain
 assets/krisa/             ← [KRISA] template rasmi JDN D01-D18
 data/hep/                 ← [HEP] outputs, drafts, uploads (runtime)
 data/krisa/               ← [KRISA] projects, outputs (runtime)
+data/pertandingan/        ← [PERTANDINGAN] uploads folder projek, projects, outputs
 ```
 
 ## API ringkas
