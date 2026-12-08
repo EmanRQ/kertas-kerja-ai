@@ -7,13 +7,18 @@ const os = require("os");
 const multer = require("multer");
 const { execFile } = require("child_process");
 const { callAI, parseKertasKerja, chat, DEFAULT_MODEL } = require("./src/ai-client");
-const { SYSTEM_PROMPT, buildUserPrompt } = require("./src/prompt");
+const { SYSTEM_PROMPT, buildUserPrompt } = require("./src/hep/prompt");
+const krisa = require("./src/krisa/krisa");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const OUT_DIR = path.join(__dirname, "outputs");
-const DRAFT_DIR = path.join(__dirname, "drafts");
-const UPLOAD_DIR = path.join(__dirname, "uploads");
+// ===== DATA: HEP & KRISA dipisah =====
+const HEP_DATA = path.join(__dirname, "data", "hep");
+const KRISA_DATA = path.join(__dirname, "data", "krisa");
+const OUT_DIR = path.join(HEP_DATA, "outputs");      // dokumen HEP (kertas kerja)
+const DRAFT_DIR = path.join(HEP_DATA, "drafts");     // draf kertas kerja
+const UPLOAD_DIR = path.join(HEP_DATA, "uploads");   // logo HEP
+const KRISA_OUT_DIR = path.join(KRISA_DATA, "outputs"); // dokumen KRISA
 const TEMPLATE = path.join(__dirname, "assets", "template-demo2026.docx");
 // LibreOffice: boleh override dengan SOFFICE_PATH (penting utk deploy Linux)
 const SOFFICE = process.env.SOFFICE_PATH || (process.platform === "win32"
@@ -22,7 +27,7 @@ const SOFFICE = process.env.SOFFICE_PATH || (process.platform === "win32"
 // Python: boleh override dengan PYTHON_PATH (Linux biasanya python3)
 const PYTHON = process.env.PYTHON_PATH || (process.platform === "win32" ? "python" : "python3");
 
-[OUT_DIR, DRAFT_DIR, UPLOAD_DIR].forEach(dir => fs.mkdirSync(dir, { recursive: true }));
+[OUT_DIR, DRAFT_DIR, UPLOAD_DIR, KRISA_OUT_DIR].forEach(dir => fs.mkdirSync(dir, { recursive: true }));
 
 // --- upload logo (png/jpg/webp) ---
 const uploadLogo = multer({
@@ -239,7 +244,15 @@ ATURAN OUTPUT: Balas HANYA kod HTML (TIADA code fence, TIADA penjelasan, TIADA <
   }
 });
 
-// tulis fail dari outputs (selamat: hanya nama fail biasa)
+// tulis fail dari outputs KRISA (selamat: hanya nama fail biasa)
+app.get("/krisa-outputs/:name", (req, res) => {
+  const name = path.basename(req.params.name);
+  const file = path.join(KRISA_OUT_DIR, name);
+  if (!fs.existsSync(file)) return res.status(404).send("Fail tiada");
+  res.download(file);
+});
+
+// tulis fail dari outputs HEP (selamat: hanya nama fail biasa)
 app.get("/outputs/:name", (req, res) => {
   const name = path.basename(req.params.name);
   const file = path.join(OUT_DIR, name);
@@ -344,7 +357,7 @@ app.post("/api/generate", async (req, res) => {
     fs.mkdirSync(OUT_DIR, { recursive: true });
     fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2), "utf-8");
     await new Promise((resolve, reject) => {
-      execFile(PYTHON, [path.join(__dirname, "src", "fill_template.py"), TEMPLATE, docxPath, jsonPath], { timeout: 120000 }, (err, stdout, stderr) => {
+      execFile(PYTHON, [path.join(__dirname, "src", "hep", "fill_template.py"), TEMPLATE, docxPath, jsonPath], { timeout: 120000 }, (err, stdout, stderr) => {
         if (err) return reject(new Error(`Fill template gagal: ${stderr || err.message}`));
         resolve(stdout);
       });
@@ -393,6 +406,44 @@ app.get("/api/drafts/:id", (req, res) => {
   const file = path.join(DRAFT_DIR, `${path.basename(req.params.id)}.json`);
   if (!fs.existsSync(file)) return res.status(404).json({ error: "Draf tiada." });
   res.json(JSON.parse(fs.readFileSync(file, "utf-8")));
+});
+
+// ================== MODUL KRISA (HIDDEN/BETA) ==================
+app.get("/api/krisa/docs", (req, res) => res.json({ ok: true, docs: krisa.DOCS.map(({ code, nama }) => ({ code, nama })) }));
+
+// simpan projek KRISA
+app.post("/api/krisa/projects", (req, res) => {
+  const { id, data } = req.body || {};
+  if (!data || !data.namaSistem) return res.status(400).json({ error: "Nama sistem wajib." });
+  const pid = id || `kp${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  fs.writeFileSync(path.join(krisa.PROJ_DIR, `${pid}.json`), JSON.stringify({ id: pid, savedAt: new Date().toISOString(), data }), "utf-8");
+  res.json({ ok: true, id: pid });
+});
+app.get("/api/krisa/projects", (req, res) => {
+  const list = fs.readdirSync(krisa.PROJ_DIR).filter(f => f.endsWith(".json")).map(f => {
+    try { const j = JSON.parse(fs.readFileSync(path.join(krisa.PROJ_DIR, f), "utf-8")); return { id: j.id, savedAt: j.savedAt, namaSistem: j.data.namaSistem }; } catch { return null; }
+  }).filter(Boolean).sort((a, b) => (b.savedAt || "").localeCompare(a.savedAt || ""));
+  res.json({ ok: true, projects: list });
+});
+
+// generate dokumen KRISA
+app.post("/api/krisa/generate", async (req, res) => {
+  const apiKey = process.env.OPENCODE_API_KEY;
+  if (!apiKey) return res.status(500).json({ error: "OPENCODE_API_KEY tiada dalam .env" });
+  const { code, project, model } = req.body || {};
+  if (!code || !project || !project.namaSistem) return res.status(400).json({ error: "code + project.namaSistem wajib." });
+  try {
+    const result = await krisa.generate({
+      code, project, model, apiKey,
+      pythonBin: PYTHON,
+      convertToPdf,
+      outDir: KRISA_OUT_DIR,
+    });
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    console.error("krisa generate error:", err);
+    res.status(500).json({ error: String(err.message || err) });
+  }
 });
 
 app.get("/api/models-default", (req, res) => res.json({ model: DEFAULT_MODEL }));

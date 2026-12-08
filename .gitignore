@@ -1,8 +1,6 @@
 node_modules/
 .env
-outputs/
-drafts/
-uploads/
+data/
 assets/templates/htmlcache/
 __pycache__/
 *.log

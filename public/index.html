@@ -303,6 +303,81 @@
     </div>
   </div>
 
+  <!-- ================== PAGE: KRISA (hidden/beta) ================== -->
+  <div class="page" id="page-krisa">
+    <div class="card">
+      <h2>🔒 Mod KRISA — Dokumentasi Sistem (D01–D18)</h2>
+      <div class="hintbox">🔐 Mod tersembunyi beta. Dokumen mengikut garis panduan <b>KRISA (Jabatan Digital Negara)</b> — templat rasmi D01–D18 dikekalkan 100%, AI isi kandungan ikut projek.</div>
+
+      <h2 style="margin-top:18px;">📁 Maklumat Projek</h2>
+      <div class="row">
+        <div>
+          <label>Nama Sistem <span class="hint">(wajib)</span></label>
+          <input id="k_namaSistem" placeholder="Contoh: Sistem Pengurusan Aset Sektor Awam (SPASA)">
+        </div>
+        <div>
+          <label>Agensi / Klien</label>
+          <input id="k_agensi" placeholder="Contoh: Jabatan Digital Negara">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Ketua Projek / Pembangun</label>
+          <input id="k_ketuaProjek" placeholder="Nama">
+        </div>
+        <div>
+          <label>Ahli Pasukan <span class="hint">(pisah dengan koma)</span></label>
+          <input id="k_ahliPasukan" placeholder="Ali, Abu, Aminah">
+        </div>
+      </div>
+      <label>Objektif Sistem</label>
+      <textarea id="k_objektif" rows="2" placeholder="Meningkatkan kecekapan pengurusan aset melalui digitalisasi..."></textarea>
+      <label>Skop Sistem</label>
+      <textarea id="k_skop" rows="2" placeholder="Termasuk: pendaftaran aset, pengesanan, laporan... Tidak termasuk: ..."></textarea>
+      <label>Modul Sistem <span class="hint">(pisah dengan koma)</span></label>
+      <input id="k_modul" placeholder="Pendaftaran, Pengurusan, Laporan, Pentadbiran">
+      <div class="row3">
+        <div>
+          <label>Teknologi / Platform</label>
+          <input id="k_teknologi" placeholder="Web, PHP Laravel, MySQL">
+        </div>
+        <div>
+          <label>Pangkalan Data</label>
+          <input id="k_db" placeholder="MySQL 8.0">
+        </div>
+        <div>
+          <label>Model Proses</label>
+          <select id="k_modelProses">
+            <option value="Airwaterfall">Airfall / Waterfall</option>
+            <option value="Agile">Agile</option>
+            <option value="Hybrid">Hybrid</option>
+          </select>
+        </div>
+      </div>
+      <div class="row3">
+        <div>
+          <label>Tarikh Mula</label>
+          <input id="k_tarikhMula" placeholder="1 Januari 2027">
+        </div>
+        <div>
+          <label>Tarikh Akhir</label>
+          <input id="k_tarikhAkhir" placeholder="30 Jun 2027">
+        </div>
+        <div>
+          <label>Versi Dokumen</label>
+          <input id="k_versi" placeholder="1.0" value="1.0">
+        </div>
+      </div>
+      <label>Nota Tambahan <span class="hint">(pilihan)</span></label>
+      <textarea id="k_nota" rows="2" placeholder="Maklumat lain yang penting untuk AI"></textarea>
+      <button type="button" class="primary" id="k_saveBtn" style="margin-top:14px;">💾 Simpan Projek</button>
+
+      <h2 style="margin-top:24px;">📚 Dokumen KRISA</h2>
+      <div class="hintbox">⚡ Pilih dokumen → AI tulis kandungan ikut templat rasmi JDN → muat turun. Ambil masa 1-3 minit setiap dokumen.</div>
+      <div id="k_docs" class="row">Memuatkan senarai dokumen<span class="dots"></span></div>
+    </div>
+  </div>
+
   <!-- ================== PAGE: BORANG (generic) ================== -->
   <div class="page" id="page-borang"></div>
 
@@ -398,9 +473,32 @@ const BORANGS = [
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// ===== 🔒 Mod tersembunyi: ketik logo 3 kali =====
+let krisaTaps = 0, krisaTapTimer = null;
+document.querySelector('.side-head b').addEventListener('click', () => {
+  krisaTaps++;
+  clearTimeout(krisaTapTimer);
+  krisaTapTimer = setTimeout(() => { krisaTaps = 0; }, 1200);
+  if (krisaTaps >= 3) {
+    krisaTaps = 0;
+    if (!localStorage.getItem('kk_krisa')) {
+      localStorage.setItem('kk_krisa', '1');
+      renderNav();
+      alert('🔒 Mod KRISA (beta) diaktifkan! Menu baru muncul dalam sidebar.');
+    } else {
+      localStorage.removeItem('kk_krisa');
+      renderNav();
+      alert('🔓 Mod KRISA dimatikan.');
+    }
+  }
+});
+
+const krisaMode = () => localStorage.getItem('kk_krisa') === '1';
+
 function renderNav() {
   let h = `<a href="#/" class="navLink" data-route="/">🏠 Kertas Kerja AI <span class="ai">AI ✨</span></a>
            <a href="#/word" class="navLink" data-route="/word">📝 Word Editor</a>`;
+  if (krisaMode()) h += `<a href="#/krisa" class="navLink" data-route="/krisa">🔒 KRISA <span class="ai">beta</span></a>`;
   CATS.forEach((cat, ci) => {
     const items = BORANGS.filter(b => b.cat === cat.id);
     h += `
@@ -434,11 +532,16 @@ $('navOverlay').addEventListener('click', () => toggleNav(false));
 // ================== ROUTER ==================
 let PAGE_EDITOR = null;
 let PAGE_BORANG = null;
+let lastNavKrisa = null;
 
 function route() {
   const hash = location.hash || '#/';
   const m = hash.match(/^#\/borang\/(.+)$/);
   let pageId, title;
+
+  // kemas kini nav jika status mod krisa berubah
+  const km = krisaMode();
+  if (km !== lastNavKrisa) { lastNavKrisa = km; renderNav(); }
 
   PAGE_EDITOR = null;
   PAGE_BORANG = null;
@@ -447,6 +550,10 @@ function route() {
     pageId = 'page-word'; title = 'Word Editor';
     $('wordEditorBlank').innerHTML = 'Memuatkan editor<span class="dots"></span>';
     PAGE_EDITOR = createEditor($('wordEditorBlank'), { name: 'Document' });
+  } else if (hash === '#/krisa') {
+    pageId = 'page-krisa'; title = '🔒 KRISA (beta)';
+    if (!krisaMode()) { location.hash = '#/'; return; }
+    initKrisaPage();
   } else if (!m) {
     pageId = 'page-utama'; title = 'Utama — Kertas Kerja AI';
   } else {
@@ -461,7 +568,8 @@ function route() {
   $(pageId).classList.add('active');
   $('topTitle').textContent = title;
   document.querySelectorAll('.navLink').forEach(a => {
-    a.classList.toggle('active', a.dataset.route === (m ? `/borang/${m[1]}` : (hash === '#/word' ? '/word' : '/')));
+    const r = m ? `/borang/${m[1]}` : (hash === '#/word' ? '/word' : (hash === '#/krisa' ? '/krisa' : '/'));
+    a.classList.toggle('active', a.dataset.route === r);
   });
   toggleNav(false);
   window.scrollTo(0, 0);
@@ -1124,6 +1232,87 @@ $('genBtn').addEventListener('click', async () => {
 let DATA = null;
 renderNav();
 route();
+
+// ================== 🔒 KRISA PAGE ==================
+const K_FIELDS = ['namaSistem','agensi','ketuaProjek','ahliPasukan','objektif','skop','modul','teknologi','db','modelProses','tarikhMula','tarikhAkhir','versi','nota'];
+const K_IDS = { namaSistem:'k_namaSistem', agensi:'k_agensi', ketuaProjek:'k_ketuaProjek', ahliPasukan:'k_ahliPasukan', objektif:'k_objektif', skop:'k_skop', modul:'k_modul', teknologi:'k_teknologi', db:'k_db', modelProses:'k_modelProses', tarikhMula:'k_tarikhMula', tarikhAkhir:'k_tarikhAkhir', versi:'k_versi', nota:'k_nota' };
+let KRISA_PROJECT = null;
+
+function krisaCollect() {
+  const d = {};
+  K_FIELDS.forEach(f => {
+    const el = $(K_IDS[f]);
+    d[f] = el ? el.value.trim() : '';
+  });
+  if (d.modelProses === 'Airwaterfall') d.modelProses = 'Airfall / Waterfall';
+  return d;
+}
+
+function krisaFill(p) {
+  K_FIELDS.forEach(f => {
+    const el = $(K_IDS[f]);
+    if (el && p[f]) el.value = p[f];
+  });
+}
+
+function initKrisaPage() {
+  // muat projek terakhir dari localStorage
+  try {
+    const saved = localStorage.getItem('kk_krisa_proj');
+    if (saved) { KRISA_PROJECT = JSON.parse(saved); krisaFill(KRISA_PROJECT); }
+  } catch {}
+  loadKrisaDocs();
+}
+
+$('k_saveBtn').addEventListener('click', async () => {
+  const data = krisaCollect();
+  if (!data.namaSistem) { alert('Isi nama sistem dulu.'); return; }
+  KRISA_PROJECT = data;
+  localStorage.setItem('kk_krisa_proj', JSON.stringify(data));
+  $('k_saveBtn').textContent = '✅ Disimpan!';
+  setTimeout(() => { $('k_saveBtn').textContent = '💾 Simpan Projek'; }, 2000);
+});
+
+async function loadKrisaDocs() {
+  const box = $('k_docs');
+  try {
+    const res = await fetch('/api/krisa/docs');
+    const j = await res.json();
+    box.innerHTML = j.docs.map(d => `
+      <div class="subcard" style="margin:0;">
+        <h3 style="margin-bottom:4px;">${d.code} <small style="font-weight:400; color:#8a7fa0;">${esc(d.nama)}</small></h3>
+        <button type="button" class="btn-sm" data-kcode="${d.code}" style="width:100%; margin-top:6px; padding:9px;">⚡ Jana Dokumen</button>
+        <div class="kstat" id="kstat_${d.code}" style="font-size:.78rem; color:#8a7fa0; margin-top:6px;"></div>
+      </div>`).join('');
+    box.querySelectorAll('[data-kcode]').forEach(b => b.addEventListener('click', () => generateKrisaDoc(b.dataset.kcode)));
+  } catch (e) {
+    box.innerHTML = `<div class="error" style="display:block;">❌ Gagal memuatkan senarai: ${esc(e.message)}</div>`;
+  }
+}
+
+async function generateKrisaDoc(code) {
+  const project = KRISA_PROJECT || krisaCollect();
+  if (!project.namaSistem) { alert('Isi & simpan maklumat projek dahulu (nama sistem wajib).'); return; }
+  const btn = document.querySelector(`[data-kcode="${code}"]`);
+  const stat = $('kstat_' + code);
+  btn.disabled = true;
+  stat.innerHTML = '🤖 AI sedang menulis ' + code + '... (1-3 minit)';
+  try {
+    const res = await fetch('/api/krisa/generate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, project, model: ($('modelSelect')?.value || 'glm-5.3-flash') }),
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || 'Gagal');
+    let links = `✅ Siap! <a href="/krisa-outputs/${esc(j.docx)}" download>⬇️ DOCX</a>`;
+    if (j.pdf) links += ` · <a href="/krisa-outputs/${esc(j.pdf)}" download>⬇️ PDF</a>`;
+    links += ` <small>(${j.sections} seksyen diisi)</small>`;
+    stat.innerHTML = links;
+  } catch (err) {
+    stat.innerHTML = '❌ ' + esc(err.message);
+  }
+  btn.disabled = false;
+}
 </script>
 </body>
 </html>

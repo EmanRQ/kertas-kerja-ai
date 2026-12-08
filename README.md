@@ -45,14 +45,22 @@ npm start                      # buka http://localhost:3000
 ## Struktur projek
 
 ```
-server.js                 ← API utama (draft, generate, doc-save, autofill, upload, drafts)
-src/ai-client.js          ← panggilan OpenCode Go gateway (OpenAI-compatible)
-src/prompt.js             ← prompt sistem + senarai PI HEP 2026 + SDG
-src/fill_template.py      ← isi kandungan ke template DEM 2026 (python-docx)
-src/pi-sdg.js             ← rujukan PI & SDG
-public/index.html         ← UI penuh (SPA: utama, borang, word editor)
-assets/template-demo2026.docx   ← template rasmi DEM 2026
-assets/templates/         ← template semua borang lain
+server.js                 ← API utama (draft, generate, doc-save, autofill, upload, drafts, krisa)
+src/ai-client.js          ← [DIKONGSI] panggilan OpenCode Go gateway (OpenAI-compatible)
+src/hep/                  ← [MODUL HEP] kertas kerja & borang UiTM
+  prompt.js               ← prompt sistem + senarai PI HEP 2026 + SDG
+  pi-sdg.js               ← rujukan PI & SDG
+  fill_template.py        ← isi kandungan ke template DEM 2026 (python-docx)
+src/krisa/                ← [MODUL KRISA] dokumentasi D01-D18 (tersembunyi/beta)
+  krisa.js                ← senarai dokumen, outline, penjanaan
+  fill_krisa.py           ← enjin generik isi templat JDN
+  krisa_outline.py        ← ekstrak struktur seksyen templat
+public/index.html         ← UI penuh (SPA: utama, borang, word editor, krisa hidden)
+assets/template-demo2026.docx   ← [HEP] template rasmi DEM 2026
+assets/templates/         ← [HEP] template semua borang lain
+assets/krisa/             ← [KRISA] template rasmi JDN D01-D18
+data/hep/                 ← [HEP] outputs, drafts, uploads (runtime)
+data/krisa/               ← [KRISA] projects, outputs (runtime)
 ```
 
 ## API ringkas

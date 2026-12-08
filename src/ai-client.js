@@ -1,11 +1,12 @@
 // Panggilan ke OpenCode Go gateway (OpenAI-compatible).
-const { SYSTEM_PROMPT, buildUserPrompt } = require("./prompt");
+// [DIKONGSI] digunakan oleh modul HEP dan KRISA.
+const { SYSTEM_PROMPT, buildUserPrompt } = require("./hep/prompt");
 
 const BASE_URL = process.env.OPENCODE_BASE_URL || "https://opencode.ai/zen/go/v1";
 const DEFAULT_MODEL = process.env.OPENCODE_MODEL || "glm-5.3-flash";
 const SESSION_ID = `kk-${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`;
 
-async function chat(system, user, apiKey, model) {
+async function chat(system, user, apiKey, model, maxTokens) {
   const res = await fetch(`${BASE_URL}/chat/completions`, {
     method: "POST",
     headers: {
@@ -20,6 +21,7 @@ async function chat(system, user, apiKey, model) {
         { role: "user", content: user },
       ],
       temperature: 0.6,
+      ...(maxTokens ? { max_tokens: maxTokens } : {}),
     }),
   });
 
