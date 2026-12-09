@@ -8,6 +8,7 @@ const multer = require("multer");
 const { execFile } = require("child_process");
 const { callAI, parseKertasKerja, chat, DEFAULT_MODEL } = require("./src/ai-client");
 const { SYSTEM_PROMPT, buildUserPrompt } = require("./src/hep/prompt");
+const mapper = require("./src/hep/pi-sdg-mapper");
 const krisa = require("./src/krisa/krisa");
 const ptd = require("./src/pertandingan/pertandingan.js");
 
@@ -227,8 +228,7 @@ app.post("/api/autofill", async (req, res) => {
       const d = JSON.parse(fs.readFileSync(path.join(DRAFT_DIR, `${path.basename(draftId)}.json`), "utf-8"));
       context = (context ? context + "\n\n" : "") + "DATA KERTAS KERJA TERDULU:\n" + JSON.stringify(d.data || {}, null, 2);
     } catch {}
-  }
-  if (!context.trim()) context = "Tiada data kertas kerja diberikan - reka butiran munasabah.";
+  }  if (!context.trim()) context = "Tiada data kertas kerja diberikan - reka butiran munasabah.";
 
   try {
     const system = `Anda penulis borang/dokumen rasmi untuk kelab pelajar UiTM Cawangan Pahang. ${spec}
@@ -272,6 +272,11 @@ function convertToPdf(docxPath) {
 }
 
 // Step 1: borang ringkas -> AI jana draf JSON (belum jana dokumen)
+// FASA 1: rule-based PI/SDG cadangan awal (percuma) + cache input berulang (jimat kuota)
+const crypto = require("crypto");
+const CACHE_DIR = path.join(HEP_DATA, "cache");
+fs.mkdirSync(CACHE_DIR, { recursive: true });
+
 app.post("/api/draft", async (req, res) => {
   const apiKey = process.env.OPENCODE_API_KEY;
   if (!apiKey) return res.status(500).json({ error: "OPENCODE_API_KEY tiada dalam .env" });
@@ -281,8 +286,22 @@ app.post("/api/draft", async (req, res) => {
     return res.status(400).json({ error: "Nama program dan nama kelab/persatuan wajib diisi." });
   }
 
+  // cadangan awal rule-based (PERCUMA - tanpa AI)
+  const saranan = { pi: mapper.suggestPI(form), sdg: mapper.suggestSDG(form) };
+
+  // cache: input sama -> hasil sama (tiada panggilan AI)
+  const cacheable = !form.customPrompt && form.gunakanCache !== false;
+  const cacheKey = crypto.createHash("sha256")
+    .update(JSON.stringify({ ...form, model: form.model || DEFAULT_MODEL }))
+    .digest("hex").slice(0, 32);
+  const cacheFile = path.join(CACHE_DIR, `${cacheKey}.json`);
+  if (cacheable && fs.existsSync(cacheFile)) {
+    const cached = JSON.parse(fs.readFileSync(cacheFile, "utf-8"));
+    return res.json({ ...cached, cached: true, ruleBased: saranan });
+  }
+
   try {
-    const fullPrompt = SYSTEM_PROMPT + "\n\n" + buildUserPrompt(form);
+    const fullPrompt = SYSTEM_PROMPT + "\n\n" + buildUserPrompt(form, saranan);
     let content, model;
     if (form.customPrompt && String(form.customPrompt).trim()) {
       // pengguna edit prompt sendiri - kekal arahan JSON supaya dokumen boleh dibina
@@ -294,7 +313,7 @@ app.post("/api/draft", async (req, res) => {
       );
       model = form.model || DEFAULT_MODEL;
     } else {
-      ({ content, model } = await callAI(form, apiKey));
+      ({ content, model } = await callAI(form, apiKey, saranan));
     }
     const data = parseKertasKerja(content);
 
@@ -312,7 +331,12 @@ app.post("/api/draft", async (req, res) => {
     if (form.penasihatProgram) data.penasihatProgram = form.penasihatProgram;
     data.nomborPI = data.nomborPI || (data.pemetaanPI || []).map(x => x.no).join(", ");
 
-    res.json({ ok: true, model, data, prompt: form.customPrompt ? String(form.customPrompt) : fullPrompt });
+    const result = { ok: true, model, data, prompt: form.customPrompt ? String(form.customPrompt) : fullPrompt, ruleBased: saranan };
+    // simpan ke cache
+    if (cacheable) {
+      try { fs.writeFileSync(cacheFile, JSON.stringify(result), "utf-8"); } catch {}
+    }
+    res.json(result);
   } catch (err) {
     console.error("Draft error:", err);
     res.status(500).json({ error: String(err.message || err) });

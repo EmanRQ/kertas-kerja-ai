@@ -36,9 +36,9 @@ async function chat(system, user, apiKey, model, maxTokens) {
   return content;
 }
 
-async function callAI(form, apiKey) {
+async function callAI(form, apiKey, saranan) {
   const model = form.model || DEFAULT_MODEL;
-  const content = await chat(SYSTEM_PROMPT, buildUserPrompt(form), apiKey, model);
+  const content = await chat(SYSTEM_PROMPT, buildUserPrompt(form, saranan), apiKey, model);
   return { content, model };
 }
 

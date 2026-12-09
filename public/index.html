@@ -231,6 +231,11 @@
         <option value="kimi-k3">Kimi K3</option>
       </select>
 
+      <label style="display:flex; align-items:center; gap:8px; margin-top:14px; cursor:pointer;">
+        <input type="checkbox" name="gunakanCache" id="gunaCache" checked style="width:auto;"> ⚡ Guna cache jika input sama (jimat kuota AI)
+      </label>
+      <div class="hintbox" style="margin-top:10px;">🎯 Pemetaan PI &amp; SDG di<span style="font-weight:700;">cadangkan automatik (percuma)</span> — AI hanya semak &amp; betulkan.</div>
+
       <button type="submit" class="primary" id="draftBtn">🤖 Jana Draf Kertas Kerja</button>
       <button type="button" class="secondary" id="promptOnlyBtn" style="margin-top:10px;">📋 Dapatkan Prompt Sahaja (tanpa jana draf)</button>
       <div class="status" id="status">AI sedang menulis draf anda<span class="dots"></span></div>
@@ -251,6 +256,7 @@
 
     <div id="editorCard" class="card" style="display:none;">
       <h2><span class="stepnum">2</span>Edit Draf — semua bahagian boleh diubah <span class="badge" id="modelBadge"></span></h2>
+      <div id="ruleBasedBadges" style="margin-top:8px;"></div>
       <div class="hintbox">✍️ Edit mana-mana medan. Gunakan <b>+ Tambah</b> / <b>✕</b> untuk tambah atau buang baris. Bilang belanja dikira automatik (RM × kuantiti). Lepas siap, klik butang di bawah.</div>
       <div id="editor"></div>
 
@@ -1058,6 +1064,7 @@ $('form').addEventListener('submit', async (e) => {
   $('error').style.display = 'none'; $('result').style.display = 'none'; $('editorCard').style.display = 'none';
 
   const form = Object.fromEntries(new FormData($('form')).entries());
+  form.gunakanCache = $('gunaCache').checked ? "1" : "0";
   try {
     const res = await fetch('/api/draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
     const j = await res.json();
@@ -1065,7 +1072,14 @@ $('form').addEventListener('submit', async (e) => {
     DATA = j.data;
     CURRENT_DRAFT_ID = null;
     ['tetamu','jawatankuasa','aturcara','perbelanjaan','pendapatan','keperluanProgram','pemetaanPI','sdg','objektif'].forEach(k => { if (!Array.isArray(DATA[k])) DATA[k] = []; });
-    $('modelBadge').textContent = '🤖 ' + j.model;
+    $('modelBadge').textContent = (j.cached ? '⚡ dari cache' : '🤖 ' + j.model);
+    if (j.ruleBased) {
+      const s = j.ruleBased;
+      const badges = [];
+      if (s.pi.length) badges.push('🎯 Cadangan PI: ' + s.pi.map(x => x.no).join(', '));
+      if (s.sdg.length) badges.push('🌍 Cadangan SDG: ' + s.sdg.map(x => x.no).join(', '));
+      if (badges.length) $('ruleBasedBadges').innerHTML = badges.map(b => `<span class="badge">${b}</span>`).join('');
+    }
     if (j.prompt) { $('promptBox').value = j.prompt; $('promptCard').style.display = 'block'; $('regenBtn').style.display = 'inline-block'; }
     renderEditor(); updateLogoPreviews();
     $('editorCard').style.display = 'block';

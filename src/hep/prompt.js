@@ -53,13 +53,19 @@ FORMAT OUTPUT: Balas HANYA dengan JSON sah (tiada teks lain, tiada code fence) m
   "penasihatProgram": string
 }`;
 
-function buildUserPrompt(form) {
+function buildUserPrompt(form, saranan) {
   const piList = PI_HEP_2026.map(p => `${p.code}: ${p.name}`).join("\n");
   const sdgList = SDG_LIST.map(s => `SDG ${s.no}: ${s.name}`).join("\n");
 
+  const sarananBlock = (saranan && (saranan.pi.length || saranan.sdg.length)) ? `
+CADANGAN AWAL (dijana automatik secara rule-based - SEMAK & BETULKAN jika tidak tepat):
+PI: ${(saranan.pi.map(x => x.no).join(", ")) || "(tiada)"}
+SDG: ${(saranan.sdg.map(x => x.no).join(", ")) || "(tiada)"}
+Arahan: Guna cadangan ini sebagai titik mula. Kekalkan jika tepat; hanya tukar jika anda yakin ada padanan lebih tepat.` : "";
+
   return `MAKLUMAT PROGRAM (daripada pelajar):
 ${JSON.stringify(form, null, 2)}
-
+${sarananBlock}
 SENARAI PI HEP 2026 (pilih daripada senarai ini SAHAJA):
 ${piList}
 
