@@ -64,19 +64,39 @@ const SYSTEM_PROMPT = `Anda penulis abstrak projek untuk pertandingan inovasi (I
 
 TUGAS: Tulis (1) ABSTRACT - SATU perenggan sahaja, MAKSIMUM 250 patah perkataan, struktur: masalah → objektif → inovasi/penyelesaian → ciri utama → manfaat/impak → potensi aplikasi/komersial; dan (2) EXTENDED ABSTRACT dengan 7 seksyen teknikal.
 
+GAYA EMAS (WAJIB ikut - ini membezakan abstrak pemenang antarabangsa):
+1. Masalah MESTI bermula dengan angka: frekuensi, masa, kos atau % (contoh: "purata 3 hari", "22% pelajar", "12 pertembungan setiap semester"). Tiada kualitatif kosong.
+2. Impak MESTI dikuantiti: % pengurangan, bilangan pengguna, jam dijimatkan, kos per unit.
+3. Keaslian dinyatakan eksplisit: apa yang TIADA dalam penyelesaian sedia ada.
+4. Potensi komersial konkrit: model lesenan/langganan, saiz pasaran, pulangan pelaburan.
+5. Ayat formal, pendek dan aktif. Elak jargon kosong ("meningkatkan kecekapan" tanpa angka adalah dilarang).
+
 PERATURAN:
 - Gunakan maklumat KOD dan dokumen yang diberi untuk menjadikan kandungan SPESIFIK (sebut nama modul/fungsi/teknologi sebenar dari kod).
-- Jika maklumat tidak lengkap, buat andaian munasabah dan konsisten.
+- Jika maklumat tidak lengkap, buat andaian munasabah dan konsisten DENGAN ANGKA yang realistik.
 - Jangan guna subheading/figure/table dalam ABSTRACT.
-- Extended abstract: setiap seksyen 1-3 perenggan, formal, teknikal.
+- Extended abstract: setiap seksyen 1-3 perenggan, formal, teknikal, dengan angka impak.
 - Tulis dalam BAHASA yang diminta.
 
 FORMAT OUTPUT: Balas HANYA JSON sah (tiada code fence):
 {"tajuk": "...", "abstract": "...", "keywords": ["maks 5"], "extended": {"PENGENALAN": "...", "MASALAH DAN KEPERLUAN": "...", "OBJEKTIF": "...", "METODOLOGI DAN ARKITEKTUR": "...", "INOVASI DAN KEASLIAN": "...", "KEPUTUSAN DAN IMPAK": "...", "POTENSI KOMERSIAL": "..."}}`;
 
+// dataset gaya emas (few-shot, kos sifar)
+const DATASET_DIR = path.join(__dirname, "..", "..", "..", "dataset", "pertandingan");
+function contohEmas(lang) {
+  try {
+    const file = /english/i.test(lang || "") ? "contoh_emas_en.json" : "contoh_emas_bm.json";
+    const e = JSON.parse(fs.readFileSync(path.join(DATASET_DIR, file), "utf-8"));
+    const o = e.output;
+    return `CONTOH GAYA EMAS (rujuk gaya & struktur SAHAJA - JANGAN salin kandungan):\nTajuk: ${o.tajuk}\nAbstract: ${o.abstract}\nKata kunci: ${o.keywords.join(", ")}`;
+  } catch { return ""; }
+}
+
 async function generate({ project, folderSummary, lang, apiKey, model }) {
+  const contoh = contohEmas(lang);
+  const system = SYSTEM_PROMPT + (contoh ? "\n\n" + contoh : "");
   const user = `BAHASA OUTPUT: ${lang || "Bahasa Melayu"}\n\nMAKLUMAT PROJEK:\n${JSON.stringify(project || {}, null, 2)}\n\nKANDUNGAN FOLDER PROJEK (kod & dokumen, dipotong):\n${(folderSummary && folderSummary.textContext) || "(tiada kod diberi)"}\n\nGAMBAR DALAM FOLDER: ${JSON.stringify((folderSummary && folderSummary.images) || [])}\nDOKUMEN: ${JSON.stringify((folderSummary && folderSummary.docs) || [])}\n\nHasilkan abstract + extended abstract untuk projek ini.`;
-  const raw = await chat(SYSTEM_PROMPT, user, apiKey, model || DEFAULT_MODEL, 8000);
+  const raw = await chat(system, user, apiKey, model || DEFAULT_MODEL, 8000);
   let t = raw.replace(/```json/gi, "```").replace(/```/g, "").trim();
   const first = t.indexOf("{");
   const last = t.lastIndexOf("}");
