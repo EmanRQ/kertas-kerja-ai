@@ -81,8 +81,8 @@ PERATURAN:
 FORMAT OUTPUT: Balas HANYA JSON sah (tiada code fence):
 {"tajuk": "...", "abstract": "...", "keywords": ["maks 5"], "extended": {"PENGENALAN": "...", "MASALAH DAN KEPERLUAN": "...", "OBJEKTIF": "...", "METODOLOGI DAN ARKITEKTUR": "...", "INOVASI DAN KEASLIAN": "...", "KEPUTUSAN DAN IMPAK": "...", "POTENSI KOMERSIAL": "..."}}`;
 
-// dataset gaya emas (few-shot, kos sifar)
-const DATASET_DIR = path.join(__dirname, "..", "..", "..", "dataset", "pertandingan");
+// dataset gaya emas (few-shot, kos sifar) - dalam repo supaya deployment dapat
+const DATASET_DIR = path.join(__dirname, "..", "..", "dataset", "pertandingan");
 function contohEmas(lang) {
   try {
     const file = /english/i.test(lang || "") ? "contoh_emas_en.json" : "contoh_emas_bm.json";
