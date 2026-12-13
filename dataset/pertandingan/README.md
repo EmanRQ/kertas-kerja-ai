@@ -43,6 +43,16 @@ EN menggunakan tajuk seksyen Inggeris: INTRODUCTION, PROBLEM AND NEED, OBJECTIVE
 | `contoh_emas_bm.json` / `contoh_emas_en.json` | 1 entri emas setiap bahasa — disuntik ke prompt sistem |
 | `abstracts_bm.jsonl` / `abstracts_en.jsonl` | Dataset penuh JSONL (3 entri setiap bahasa) untuk fine-tune |
 | `entries/*.json` | Entri asal (sumber JSONL) |
+| `real/igiideation_abstracts.jsonl` | **Korpus sebenar** — 74 abstrak diluluskan dari buku rasmi IGIIDeation 2025 (19) & 2026 (55) |
+| `sumber/` | Buku PDF asal (IGIIDeation 2025 & 2026, sumber rasmi IIUM/KICT) |
+
+## 🌍 Korpus sebenar IGIIDeation (dipungut dari web)
+Dipungut dari buku publikasi rasmi IGIIDeation (dianjurkan KICT, IIUM) — **pertandingan yang sama yang disasarkan**:
+- 74 abstrak diluluskan juri (2025 & 2026), merentasi track AI, IoT, kesihatan, pendidikan
+- Format medan: `{id, sumber, tahun, muka, tajuk, abstrak, kataKunci}`
+- Guna: (1) **benih fine-tune** paling berharga — gaya yang SEBENARNYA lulus juri IGI; (2) rujukan semakan standard; (3) analisis gaya
+- Nota hak cipta: kandungan milik pengarang asal — guna untuk latihan/rujukan dalaman SAHAJA, jangan terbitkan semula
+- Pengekstrakan: `pypdf`, abstrak berbilang muka disokong, 0 entri bermasalah pada semakan kualiti
 
 ## Entri semasa
 | ID | Track | Bahasa | Projek |
