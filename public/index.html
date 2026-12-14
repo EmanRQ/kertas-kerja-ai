@@ -343,8 +343,8 @@
       </div>
       <div class="row">
         <div>
-          <label>Pasukan</label>
-          <input id="pd_team" placeholder="Eman Rifqie, Ali, Abu — seliaan: Dr. X">
+          <label>Pasukan &amp; Pengarang</label>
+          <input disabled placeholder="Digunakan di bahagian 👇 (tambah ahli di bawah)">
         </div>
         <div>
           <label>Bahasa Output</label>
@@ -356,6 +356,11 @@
       </div>
       <label>Nota Tambahan <span class="hint">(pilihan)</span></label>
       <textarea id="pd_nota" rows="2" placeholder="Apa-apa yang AI patut tahu"></textarea>
+
+      <h2 style="margin-top:18px;">👥 Pasukan &amp; Pengarang <span class="hint">(keluar dalam dokumen sebagai barisan pengarang)</span></h2>
+      <div class="hintbox">✉️ Tanda radio = <b>pengarang berurusan</b> (emel dia keluar dalam dokumen). Nama &amp; institusi digunakan SEBENAR — AI takkan reka pengarang.</div>
+      <div id="pd_team"></div>
+      <button type="button" class="btn-sm" id="pd_addTeam" style="margin-top:8px;">＋ Tambah ahli</button>
 
       <label style="margin-top:16px;">📂 Folder Projek <span class="hint">(kod, gambar, dokumen — optional tapi sangat membantu AI)</span></label>
       <input type="file" id="pd_folder" webkitdirectory multiple>
@@ -1351,15 +1356,61 @@ renderNav();
 route();
 
 // ================== 🏆 PERTANDINGAN INOVASI ==================
-let PD_DRAFT = null, PD_PID = null;
+let PD_DRAFT = null, PD_PID = null, PD_TEAM = [];
 
-const pdFields = { namaProjek: 'pd_nama', masalah: 'pd_masalah', penyelesaian: 'pd_penyelesaian', team: 'pd_team', nota: 'pd_nota' };
+const pdFields = { namaProjek: 'pd_nama', masalah: 'pd_masalah', penyelesaian: 'pd_penyelesaian', nota: 'pd_nota' };
 function pdProject() {
   const d = {};
   Object.entries(pdFields).forEach(([k, id]) => d[k] = $(id).value.trim());
   d.kategori = $('pd_kategori').value;
+  d.pasukan = PD_TEAM.filter(m => m.nama.trim());
+  d.corresponding = Math.max(0, PD_TEAM.findIndex(m => m.corresponding));
   return d;
 }
+
+function renderTeam() {
+  const box = $('pd_team');
+  box.innerHTML = PD_TEAM.map((m, i) => `
+    <div class="subcard" style="padding:10px;">
+      <div class="row" style="gap:8px;">
+        <div><input data-tk="${i}" data-tf="nama" placeholder="Nama penuh ${i + 1}" value="${esc(m.nama)}"></div>
+        <div><select data-tk="${i}" data-tf="peranan">
+          <option ${m.peranan === 'Ketua Projek' ? 'selected' : ''}>Ketua Projek</option>
+          <option ${m.peranan === 'Ahli' ? 'selected' : ''}>Ahli</option>
+          <option ${m.peranan === 'Penasihat / Pensyarah' ? 'selected' : ''}>Penasihat / Pensyarah</option>
+          <option ${m.peranan === 'Pembangun' ? 'selected' : ''}>Pembangun</option>
+        </select></div>
+      </div>
+      <div class="row" style="gap:8px; margin-top:6px;">
+        <div><input data-tk="${i}" data-tf="institusi" placeholder="Institusi (UiTM Cawangan Pahang...)" value="${esc(m.institusi)}"></div>
+        <div><input data-tk="${i}" data-tf="emel" placeholder="Emel (untuk pengarang berurusan)" value="${esc(m.emel)}"></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+        <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer; font-size:.8rem;">
+          <input type="radio" name="pd_corr" data-tcorr="${i}" ${m.corresponding ? 'checked' : ''} style="width:auto;"> ✉️ Pengarang berurusan
+        </label>
+        <button type="button" class="btn-sm btn-x" data-tdel="${i}" style="margin-left:auto;">✕</button>
+      </div>
+    </div>`).join('') || '<div class="hintbox" style="margin:0;">Tiada ahli lagi — tambah sekurang-kurangnya 1 pengarang.</div>';
+  box.querySelectorAll('[data-tk]').forEach(el => el.addEventListener('input', () => {
+    PD_TEAM[+el.dataset.tk][el.dataset.tf] = el.value;
+  }));
+  box.querySelectorAll('[data-tcorr]').forEach(r => r.addEventListener('change', () => {
+    PD_TEAM.forEach((m, i) => m.corresponding = (i === +r.dataset.tcorr));
+  }));
+  box.querySelectorAll('[data-tdel]').forEach(b => b.addEventListener('click', () => {
+    PD_TEAM.splice(+b.dataset.tdel, 1);
+    if (PD_TEAM.length && !PD_TEAM.some(m => m.corresponding)) PD_TEAM[0].corresponding = true;
+    renderTeam();
+  }));
+}
+$('pd_addTeam').addEventListener('click', () => {
+  if (!PD_TEAM.length) PD_TEAM.push({ nama: '', peranan: 'Ketua Projek', institusi: 'UiTM Cawangan Pahang', emel: '', corresponding: true });
+  else PD_TEAM.push({ nama: '', peranan: 'Ahli', institusi: 'UiTM Cawangan Pahang', emel: '', corresponding: false });
+  renderTeam();
+});
+// default: 1 ahli kosong
+if (!PD_TEAM.length) { PD_TEAM.push({ nama: '', peranan: 'Ketua Projek', institusi: 'UiTM Cawangan Pahang', emel: '', corresponding: true }); renderTeam(); }
 
 $('pd_folder').addEventListener('change', () => {
   const files = [...$('pd_folder').files];

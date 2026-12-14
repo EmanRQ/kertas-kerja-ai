@@ -34,9 +34,34 @@ def safe(s):
 
 tajuk = str(draft.get("tajuk") or "PROJEK TANPA TAJUK").upper()
 
+# ---------- barisan pengarang (gaya IGI: superskrip + afiliasi + emel berurusan) ----------
+SUP = ["\u00b9", "\u00b2", "\u00b3", "\u2074", "\u2075", "\u2076", "\u2077", "\u2078"]
+pasukan = draft.get("pasukan") or []
+def author_block(d):
+    if pasukan:
+        # nombor afiliasi unik mengikut institusi
+        affil_map, affil_lines = {}, []
+        for m in pasukan:
+            inst = (m.get("institusi") or "Institusi").strip()
+            if inst not in affil_map:
+                affil_map[inst] = len(affil_map) + 1
+                affil_lines.append(f"{affil_map[inst]} {inst}")
+        authors = ", ".join(f"{m.get('nama','').strip()}{SUP[i]}" for i, m in enumerate(pasukan))
+        corr = pasukan[draft.get("corresponding") or 0] if draft.get("corresponding") is not None else pasukan[0]
+        p(d, authors, align=WD_ALIGN_PARAGRAPH.CENTER, after=6)
+        for al in affil_lines:
+            p(d, al, align=WD_ALIGN_PARAGRAPH.CENTER, after=2)
+        email = (corr.get("emel") or "").strip()
+        p(d, "*Corresponding author\u2019s email* : " + (email or "xxxxx@yyyy.zzzz"), align=WD_ALIGN_PARAGRAPH.CENTER, after=10)
+    else:
+        p(d, "Author Name\u00b9", align=WD_ALIGN_PARAGRAPH.CENTER, after=6)
+        p(d, "1 Universiti / Institusi", align=WD_ALIGN_PARAGRAPH.CENTER, after=2)
+        p(d, "*Corresponding author\u2019s email* : xxxxx@yyyy.zzzz", align=WD_ALIGN_PARAGRAPH.CENTER, after=10)
+
 # ---------- ABSTRACT ----------
 d = base_doc()
-p(d, tajuk, size=14, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, after=10)
+p(d, tajuk, size=14, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, after=8)
+author_block(d)
 p(d, str(draft.get("abstract") or ""), spacing=WD_LINE_SPACING.SINGLE)
 kw = draft.get("keywords") or []
 p(d, "Kata kunci: " + "; ".join(str(k) for k in kw), spacing=WD_LINE_SPACING.SINGLE, after=0)
@@ -46,6 +71,7 @@ d.save(a_path)
 # ---------- EXTENDED ABSTRACT ----------
 d = base_doc()
 p(d, tajuk, size=14, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, after=4)
+author_block(d)
 p(d, "Extended Abstract", size=11, align=WD_ALIGN_PARAGRAPH.CENTER, after=12)
 ext = draft.get("extended") or {}
 for title, body in ext.items():

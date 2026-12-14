@@ -95,13 +95,17 @@ function contohEmas(lang) {
 async function generate({ project, folderSummary, lang, apiKey, model }) {
   const contoh = contohEmas(lang);
   const system = SYSTEM_PROMPT + (contoh ? "\n\n" + contoh : "");
-  const user = `BAHASA OUTPUT: ${lang || "Bahasa Melayu"}\n\nMAKLUMAT PROJEK:\n${JSON.stringify(project || {}, null, 2)}\n\nKANDUNGAN FOLDER PROJEK (kod & dokumen, dipotong):\n${(folderSummary && folderSummary.textContext) || "(tiada kod diberi)"}\n\nGAMBAR DALAM FOLDER: ${JSON.stringify((folderSummary && folderSummary.images) || [])}\nDOKUMEN: ${JSON.stringify((folderSummary && folderSummary.docs) || [])}\n\nHasilkan abstract + extended abstract untuk projek ini.`;
+  const pasukan = (project && Array.isArray(project.pasukan)) ? project.pasukan.filter(m => m.nama) : [];
+  const pasukanBlock = pasukan.length ? `\n\nPASUKAN PROJEK (guna nama & peranan SEBENAR ini - JANGAN reka pengarang tambahan):\n${JSON.stringify(pasukan, null, 2)}\nPengarang berurusan: ${(pasukan[project.corresponding || 0] || pasukan[0]).nama}\nDalam kandungan, kreditkan sumbangan mengikut peranan (contoh: ucapan terima kasih menyebut penasihat).` : "";
+  const user = `BAHASA OUTPUT: ${lang || "Bahasa Melayu"}\n\nMAKLUMAT PROJEK:\n${JSON.stringify(project || {}, null, 2)}${pasukanBlock}\n\nKANDUNGAN FOLDER PROJEK (kod & dokumen, dipotong):\n${(folderSummary && folderSummary.textContext) || "(tiada kod diberi)"}\n\nGAMBAR DALAM FOLDER: ${JSON.stringify((folderSummary && folderSummary.images) || [])}\nDOKUMEN: ${JSON.stringify((folderSummary && folderSummary.docs) || [])}\n\nHasilkan abstract + extended abstract untuk projek ini.`;
   const raw = await chat(system, user, apiKey, model || DEFAULT_MODEL, 8000);
   let t = raw.replace(/```json/gi, "```").replace(/```/g, "").trim();
   const first = t.indexOf("{");
   const last = t.lastIndexOf("}");
   if (first === -1 || last <= first) throw new Error("Balasan AI bukan JSON");
   const draft = JSON.parse(t.slice(first, last + 1));
+  draft.pasukan = pasukan;                       // barisan pengarang untuk docx
+  draft.corresponding = project.corresponding || 0;
   const prompt = SYSTEM_PROMPT + "\n\n" + user;
   return { draft, prompt };
 }
