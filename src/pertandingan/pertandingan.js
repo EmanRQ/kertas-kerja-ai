@@ -106,6 +106,7 @@ async function generate({ project, folderSummary, lang, apiKey, model }) {
   const draft = JSON.parse(t.slice(first, last + 1));
   draft.pasukan = pasukan;                       // barisan pengarang untuk docx
   draft.corresponding = project.corresponding || 0;
+  draft.lang = lang || "Bahasa Melayu";          // untuk label docx
   const prompt = SYSTEM_PROMPT + "\n\n" + user;
   return { draft, prompt };
 }

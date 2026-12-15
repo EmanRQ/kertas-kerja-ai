@@ -33,6 +33,8 @@ def safe(s):
     return re.sub(r"[^\w\s-]", "", str(s or "projek")).strip().replace(" ", "_")[:50] or "projek"
 
 tajuk = str(draft.get("tajuk") or "PROJEK TANPA TAJUK").upper()
+lang = str(draft.get("lang") or "Bahasa Melayu")
+kw_label = "Keywords: " if "english" in lang.lower() else "Kata kunci: "
 
 # ---------- barisan pengarang (gaya IGI: superskrip + afiliasi + emel berurusan) ----------
 SUP = ["\u00b9", "\u00b2", "\u00b3", "\u2074", "\u2075", "\u2076", "\u2077", "\u2078"]
@@ -64,7 +66,7 @@ p(d, tajuk, size=14, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, after=8)
 author_block(d)
 p(d, str(draft.get("abstract") or ""), spacing=WD_LINE_SPACING.SINGLE)
 kw = draft.get("keywords") or []
-p(d, "Kata kunci: " + "; ".join(str(k) for k in kw), spacing=WD_LINE_SPACING.SINGLE, after=0)
+p(d, kw_label + "; ".join(str(k) for k in kw), spacing=WD_LINE_SPACING.SINGLE, after=0)
 a_path = f"{out_dir}/Abstract_{safe(draft.get('tajuk'))}.docx"
 d.save(a_path)
 

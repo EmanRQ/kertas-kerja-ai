@@ -76,6 +76,9 @@
   .actions { position: sticky; bottom: 0; background: var(--bg); padding: 14px 0; border-top: 2px solid var(--line); z-index: 5; }
   .logoPrev { margin-top: 6px; }
   .logoPrev img { max-width: 90px; max-height: 70px; border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: 4px; }
+  .langToggle { display: flex; border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .langBtn { flex: 1; padding: 10px 8px; background: #fbf9fd; border: none; font-weight: 700; font-size: .85rem; color: #8a7fa0; cursor: pointer; font-family: inherit; }
+  .langBtn.active { background: var(--purple); color: #fff; }
   .draftRow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #e8def2; border-radius: 10px; margin: 8px 0; flex-wrap: wrap; }
   .draftRow .meta { flex: 1; min-width: 200px; }
   .draftRow .meta b { color: var(--purple); }
@@ -348,10 +351,11 @@
         </div>
         <div>
           <label>Bahasa Output</label>
-          <select id="pd_lang">
-            <option value="Bahasa Melayu">Bahasa Melayu</option>
-            <option value="English">English</option>
-          </select>
+          <div class="langToggle">
+            <button type="button" class="langBtn" id="pd_langBM">🇲🇾 Bahasa Melayu</button>
+            <button type="button" class="langBtn" id="pd_langEN">🇬🇧 English</button>
+          </div>
+          <div class="hint" style="margin-top:4px;">IGI perlukan <b>English</b> · iGEN terima kedua-duanya</div>
         </div>
       </div>
       <label>Nota Tambahan <span class="hint">(pilihan)</span></label>
@@ -1357,6 +1361,15 @@ route();
 
 // ================== 🏆 PERTANDINGAN INOVASI ==================
 let PD_DRAFT = null, PD_PID = null, PD_TEAM = [];
+let PD_LANG = localStorage.getItem('pd_lang') || 'Bahasa Melayu';
+
+function renderLangToggle() {
+  $('pd_langBM').classList.toggle('active', PD_LANG !== 'English');
+  $('pd_langEN').classList.toggle('active', PD_LANG === 'English');
+}
+$('pd_langBM').addEventListener('click', () => { PD_LANG = 'Bahasa Melayu'; localStorage.setItem('pd_lang', PD_LANG); renderLangToggle(); });
+$('pd_langEN').addEventListener('click', () => { PD_LANG = 'English'; localStorage.setItem('pd_lang', PD_LANG); renderLangToggle(); });
+renderLangToggle();
 
 const pdFields = { namaProjek: 'pd_nama', masalah: 'pd_masalah', penyelesaian: 'pd_penyelesaian', nota: 'pd_nota' };
 function pdProject() {
@@ -1446,7 +1459,7 @@ $('pd_generateBtn').addEventListener('click', async () => {
     $('pd_status').innerHTML = '🤖 AI sedang membaca projek & menulis abstract<span class="dots"></span>';
     const res = await fetch('/api/pertandingan/generate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pid, project: pdProject(), lang: $('pd_lang').value, model: ($('modelSelect')?.value || 'glm-5.3-flash') }),
+      body: JSON.stringify({ pid, project: pdProject(), lang: PD_LANG, model: ($('modelSelect')?.value || 'glm-5.3-flash') }),
     });
     const j = await res.json();
     if (!res.ok) throw new Error(j.error || 'Gagal');
