@@ -14,6 +14,10 @@
 
   /* ===== TOPBAR ===== */
   #topbar { position: sticky; top: 0; z-index: 30; background: linear-gradient(135deg, var(--purple), var(--purple-dark)); color: #fff; display: flex; align-items: center; gap: 12px; padding: 12px 16px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  #topbar .tb-sub { font-size: .75rem; opacity: .8; display: block; }
+  .topLang { display: flex; gap: 6px; }
+  .tbLangBtn { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); border-radius: 8px; padding: 7px 10px; font-size: 1rem; cursor: pointer; }
+  .tbLangBtn.active { background: #fff; }
   #navToggle { background: rgba(255,255,255,.15); color: #fff; border: none; font-size: 1.2rem; width: 42px; height: 42px; border-radius: 10px; cursor: pointer; }
   #navToggle:hover { background: rgba(255,255,255,.25); }
   #topTitle { font-weight: 700; font-size: 1.05rem; }
@@ -132,9 +136,13 @@
 
 <div id="topbar">
   <button id="navToggle" title="Menu">☰</button>
-  <div>
+  <div style="flex:1; min-width:0;">
     <span id="topTitle">Utama</span>
-    <span id="topSub">Penjanaan automatik dokumen aktiviti pelajar — UiTM Cawangan Pahang</span>
+    <span class="tb-sub" id="tbSub">Penjanaan automatik dokumen aktiviti pelajar — UiTM Cawangan Pahang</span>
+  </div>
+  <div class="topLang">
+    <button id="tb_langBM" class="tbLangBtn active" title="Bahasa Melayu">🇲🇾</button>
+    <button id="tb_langEN" class="tbLangBtn" title="English">🇬🇧</button>
   </div>
 </div>
 
@@ -144,86 +152,86 @@
   <div class="page active" id="page-utama">
 
     <div class="card" id="draftsCard">
-      <h2>📂 Sambung Kertas Kerja Terdahulu</h2>
+      <h2 id="kk_draftsTitle">📂 Sambung Kertas Kerja Terdahulu</h2>
       <div id="draftList" style="font-size:.9rem;">Memuatkan senarai<span class="dots"></span></div>
     </div>
 
     <form id="form" class="card">
-      <h2><span class="stepnum">1</span>Borang Ringkas — AI akan jana draf penuh</h2>
-      <div class="hintbox">💡 Isi seringkas yang awak boleh. Selepas ini <b>semua bahagian boleh diedit</b> sebelum muat turun. Semakin banyak awak bagi, semakin kurang perlu edit kemudian.</div>
+      <h2 id="kk_sec1"><span class="stepnum">1</span>Borang Ringkas — AI akan jana draf penuh</h2>
+      <div class="hintbox" id="kk_hint1">💡 Isi seringkas yang awak boleh. Selepas ini <b>semua bahagian boleh diedit</b> sebelum muat turun. Semakin banyak awak bagi, semakin kurang perlu edit kemudian.</div>
 
-      <label>Nama Program <span class="hint">(wajib)</span></label>
-      <input name="namaProgram" placeholder="Contoh: MAJLIS ASPIRASI MAHASISWA 2026" required>
+      <label id="kk_lblNama">Nama Program <span class="hint">(wajib)</span></label>
+      <input name="namaProgram" id="kk_nama" placeholder="Contoh: MAJLIS ASPIRASI MAHASISWA 2026" required>
 
       <div class="row">
         <div>
-          <label>Nama Kelab / Persatuan <span class="hint">(wajib)</span></label>
-          <input name="kelab" placeholder="Contoh: Majlis Perwakilan Pelajar" required>
+          <label id="kk_lblKelab">Nama Kelab / Persatuan <span class="hint">(wajib)</span></label>
+          <input name="kelab" id="kk_kelab" placeholder="Contoh: Majlis Perwakilan Pelajar" required>
         </div>
         <div>
-          <label>Dengan Kerjasama <span class="hint">(jika ada)</span></label>
-          <input name="kerjasama" placeholder="Contoh: HEP UiTM Cawangan Pahang">
+          <label id="kk_lblKerjasama">Dengan Kerjasama <span class="hint">(jika ada)</span></label>
+          <input name="kerjasama" id="kk_kerjasama" placeholder="Contoh: HEP UiTM Cawangan Pahang">
         </div>
       </div>
 
       <div class="row3">
         <div>
-          <label>Kampus</label>
+          <label id="kk_lblKampus">Kampus</label>
           <select name="kampus">
             <option value="Raub">Raub</option>
             <option value="Jengka">Jengka</option>
           </select>
         </div>
         <div>
-          <label>Tarikh</label>
-          <input name="tarikh" placeholder="Contoh: 10 April 2026">
+          <label id="kk_lblTarikh">Tarikh</label>
+          <input name="tarikh" id="kk_tarikh" placeholder="Contoh: 10 April 2026">
         </div>
         <div>
-          <label>Masa</label>
-          <input name="tarikhMasa" placeholder="9:00 pagi - 1:00 tengah hari">
+          <label id="kk_lblMasa">Masa</label>
+          <input name="tarikhMasa" id="kk_masa" placeholder="9:00 pagi - 1:00 tengah hari">
         </div>
       </div>
 
       <div class="row">
         <div>
-          <label>Tempat</label>
-          <input name="tempat" placeholder="Contoh: Dewan Titiwangsa">
+          <label id="kk_lblTempat">Tempat</label>
+          <input name="tempat" id="kk_tempat" placeholder="Contoh: Dewan Titiwangsa">
         </div>
         <div>
-          <label>Bilangan Peserta <span class="hint">(anggaran)</span></label>
-          <input name="bilanganPeserta" type="number" min="1" placeholder="Contoh: 100">
+          <label id="kk_lblBil">Bilangan Peserta <span class="hint">(anggaran)</span></label>
+          <input name="bilanganPeserta" id="kk_bil" type="number" min="1" placeholder="Contoh: 100">
         </div>
       </div>
 
-      <label>Tujuan Program <span class="hint">(ayat ringkas — asas utama draf)</span></label>
-      <textarea name="tujuan" placeholder="Contoh: Untuk memperkukuh kompetensi organisasi dan memantapkan kemahiran kepimpinan ahli JPK..."></textarea>
+      <label id="kk_lblTujuan">Tujuan Program <span class="hint">(ayat ringkas — asas utama draf)</span></label>
+      <textarea name="tujuan" id="kk_tujuan" placeholder="Contoh: Untuk memperkukuh kompetensi organisasi dan memantapkan kemahiran kepimpinan ahli JPK..."></textarea>
 
       <div class="row">
         <div>
-          <label>Peringkat / Sasaran</label>
-          <input name="sasaran" placeholder="Terbuka kepada pelajar UiTM Cawangan Pahang">
+          <label id="kk_lblSasaran">Peringkat / Sasaran</label>
+          <input name="sasaran" id="kk_sasaran" placeholder="Terbuka kepada pelajar UiTM Cawangan Pahang">
         </div>
         <div>
-          <label>Tetamu Jemputan <span class="hint">(nama/jawatan, jika ada)</span></label>
-          <input name="tetamu" placeholder="Dr. Saharani - Penolong Rektor">
+          <label id="kk_lblTetamu">Tetamu Jemputan <span class="hint">(nama/jawatan, jika ada)</span></label>
+          <input name="tetamu" id="kk_tetamu" placeholder="Dr. Saharani - Penolong Rektor">
         </div>
       </div>
 
       <div class="row">
         <div>
-          <label>Pengarah Program</label>
-          <input name="pengarahProgram" placeholder="Nama penuh">
+          <label id="kk_lblPengarah">Pengarah Program</label>
+          <input name="pengarahProgram" id="kk_pengarah" placeholder="Nama penuh">
         </div>
         <div>
-          <label>Penasihat Program</label>
-          <input name="penasihatProgram" placeholder="Nama penuh">
+          <label id="kk_lblPenasihat">Penasihat Program</label>
+          <input name="penasihatProgram" id="kk_penasihat" placeholder="Nama penuh">
         </div>
       </div>
 
-      <label>Maklumat Bajet <span class="hint">(yuran, makan, bilangan — biar AI kira dulu, boleh edit kemudian)</span></label>
-      <textarea name="bajet" placeholder="Contoh: yuran penyertaan RM10 x 100 peserta, makan tengah hari RM7 seorang, banner RM80"></textarea>
+      <label id="kk_lblBajet">Maklumat Bajet <span class="hint">(yuran, makan, bilangan — biar AI kira dulu, boleh edit kemudian)</span></label>
+      <textarea name="bajet" id="kk_bajet" placeholder="Contoh: yuran penyertaan RM10 x 100 peserta, makan tengah hari RM7 seorang, banner RM80"></textarea>
 
-      <label>Model AI</label>
+      <label id="kk_lblModel">Model AI</label>
       <select name="model" id="modelSelect">
         <option value="glm-5.3-flash">GLM 5.3 Flash (pantas)</option>
         <option value="glm-5.3">GLM 5.3</option>
@@ -234,10 +242,10 @@
         <option value="kimi-k3">Kimi K3</option>
       </select>
 
-      <label style="display:flex; align-items:center; gap:8px; margin-top:14px; cursor:pointer;">
+      <label style="display:flex; align-items:center; gap:8px; margin-top:14px; cursor:pointer;" id="kk_cacheLbl">
         <input type="checkbox" name="gunakanCache" id="gunaCache" checked style="width:auto;"> ⚡ Guna cache jika input sama (jimat kuota AI)
       </label>
-      <div class="hintbox" style="margin-top:10px;">🎯 Pemetaan PI &amp; SDG di<span style="font-weight:700;">cadangkan automatik (percuma)</span> — AI hanya semak &amp; betulkan.</div>
+      <div class="hintbox" style="margin-top:10px;" id="kk_hintPiSdg">🎯 Pemetaan PI &amp; SDG di<span style="font-weight:700;">cadangkan automatik (percuma)</span> — AI hanya semak &amp; betulkan.</div>
 
       <button type="submit" class="primary" id="draftBtn">🤖 Jana Draf Kertas Kerja</button>
       <button type="button" class="secondary" id="promptOnlyBtn" style="margin-top:10px;">📋 Dapatkan Prompt Sahaja (tanpa jana draf)</button>
@@ -246,8 +254,8 @@
 
       <div id="promptCard" class="card" style="display:none; box-shadow:none; border:1px solid var(--line); margin-top:18px; padding:16px;">
         <details open>
-          <summary style="font-weight:700; color:var(--purple); cursor:pointer;">📋 Prompt penuh — copy & paste ke AI pilihan awak (ChatGPT, Gemini, dll)</summary>
-          <div class="hintbox" style="margin-top:10px;">💡 Prompt ini mengandungi semua peraturan + maklumat program awak + senarai PI HEP 2026 & SDG. Copy terus, atau edit ikut citarasa awak. Kalau awak tak suka output system ini — tidak mengapa, guna AI yang awak percaya. 😊</div>
+          <summary style="font-weight:700; color:var(--purple); cursor:pointer;" id="kk_promptSum">📋 Prompt penuh — copy & paste ke AI pilihan awak (ChatGPT, Gemini, dll)</summary>
+          <div class="hintbox" style="margin-top:10px;" id="kk_promptHint">💡 Prompt ini mengandungi semua peraturan + maklumat program awak + senarai PI HEP 2026 & SDG. Copy terus, atau edit ikut citarasa awak. Kalau awak tak suka output system ini — tidak mengapa, guna AI yang awak percaya. 😊</div>
           <textarea id="promptBox" rows="12" style="font-family:Consolas,monospace; font-size:.78rem;"></textarea>
           <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
             <button type="button" class="btn-sm" id="copyPromptBtn" style="padding:10px 16px;">📋 Salin Prompt</button>
@@ -258,31 +266,31 @@
     </form>
 
     <div id="editorCard" class="card" style="display:none;">
-      <h2><span class="stepnum">2</span>Edit Draf — semua bahagian boleh diubah <span class="badge" id="modelBadge"></span></h2>
+      <h2 id="kk_secEdit"><span class="stepnum">2</span>Edit Draf — semua bahagian boleh diubah <span class="badge" id="modelBadge"></span></h2>
       <div id="ruleBasedBadges" style="margin-top:8px;"></div>
-      <div class="hintbox">✍️ Edit mana-mana medan. Gunakan <b>+ Tambah</b> / <b>✕</b> untuk tambah atau buang baris. Bilang belanja dikira automatik (RM × kuantiti). Lepas siap, klik butang di bawah.</div>
+      <div class="hintbox" id="kk_hintEdit">✍️ Edit mana-mana medan. Gunakan <b>+ Tambah</b> / <b>✕</b> untuk tambah atau buang baris. Bilang belanja dikira automatik (RM × kuantiti). Lepas siap, klik butang di bawah.</div>
       <div id="editor"></div>
 
-      <h2 class="subcard-head" style="margin-top:18px;">🖼️ Logo (dimasuk ke dalam text box template)</h2>
+      <h2 class="subcard-head" style="margin-top:18px;" id="kk_logoTitle">🖼️ Logo (dimasuk ke dalam text box template)</h2>
       <div class="subcard">
         <div class="row3">
           <div>
-            <label>Logo Kelab</label>
+            <label id="kk_lblLogoKelab">Logo Kelab</label>
             <input type="file" accept="image/png,image/jpeg,image/webp" data-logo="logoKelab">
             <div class="logoPrev" id="prevLogoKelab"></div>
           </div>
           <div>
-            <label>Logo SDG</label>
+            <label id="kk_lblLogoSDG">Logo SDG</label>
             <input type="file" accept="image/png,image/jpeg,image/webp" data-logo="logoSDG">
             <div class="logoPrev" id="prevLogoSDG"></div>
           </div>
           <div>
-            <label>Logo Pihak Kerjasama</label>
+            <label id="kk_lblLogoKJS">Logo Pihak Kerjasama</label>
             <input type="file" accept="image/png,image/jpeg,image/webp" data-logo="logoKerjasama">
             <div class="logoPrev" id="prevLogoKerjasama"></div>
           </div>
         </div>
-        <div class="hintbox" style="margin-top:10px;">📌 PNG latar telus paling cantik. Gambar akan diubah saiz automatik supaya muat dalam text box.</div>
+        <div class="hintbox" style="margin-top:10px;" id="kk_logoHint">📌 PNG latar telus paling cantik. Gambar akan diubah saiz automatik supaya muat dalam text box.</div>
       </div>
 
       <div class="actions">
@@ -294,12 +302,12 @@
     </div>
 
     <div class="card result" id="result">
-      <h2>✅ Kertas kerja anda siap!</h2>
+      <h2 id="kk_resultTitle">✅ Kertas kerja anda siap!</h2>
       <div class="dl">
         <a class="docx" id="dlDocx" href="#" download>⬇️ Muat turun .docx</a>
         <a class="pdf" id="dlPdf" href="#" download>⬇️ Muat turun .pdf</a>
       </div>
-      <div class="hintbox" style="margin-top:14px;">📌 Jangan lupa paste <b>logo kelab, logo SDG dan logo pihak kerjasama</b> ke dalam text box pada dokumen selepas muat turun.</div>
+      <div class="hintbox" style="margin-top:14px;" id="kk_resultHint">📌 Jangan lupa paste <b>logo kelab, logo SDG dan logo pihak kerjasama</b> ke dalam text box pada dokumen selepas muat turun.</div>
     </div>
   </div>
 
@@ -492,6 +500,8 @@
 <footer>Kertas Kerja AI · dibina dengan OpenCode GO · format rasmi UiTM Cawangan Pahang</footer>
 
 <script>
+let UI_LANG = localStorage.getItem('pd_lang') || 'Bahasa Melayu';
+let PD_DRAFT = null, PD_PID = null, PD_TEAM = [];
 // ================== REGISTRY BORANG ==================
 const CATS = [
   { id: "kertas",  name: "Kertas Cadangan", icon: "📋" },
@@ -602,6 +612,197 @@ document.querySelector('.side-head b').addEventListener('click', () => {
 const hiddenMode = () => localStorage.getItem('kk_krisa') === '1';
 const krisaMode = hiddenMode; // nama lama
 
+// ===== 🏠 i18n halaman Utama (Kertas Kerja) =====
+const KK_I18N = {
+  BM: {
+    topTitle: 'Utama', topSub: 'Penjanaan automatik dokumen aktiviti pelajar — UiTM Cawangan Pahang',
+    draftsTitle: '📂 Sambung Kertas Kerja Terdahulu', loading: 'Memuatkan senarai',
+    noDrafts: 'Tiada draf disimpan lagi. Draf pertama anda akan disimpan automatik selepas AI siap. 💾',
+    openDraft: '📂 Buka & sambung', savedAt: 'disimpan', loadFail: '⚠️ Gagal memuatkan senarai draf',
+    loadFailWhy: (w) => `⚠️ Gagal memuatkan senarai draf (${w}). Pastikan server berjalan (<b>npm start</b>) di <b>http://localhost:3000</b>, lepas tu tekan muat semula di bawah.`,
+    retry: '🔄 Cuba semula',
+    sec1: '1️⃣ Borang Ringkas — AI akan jana draf penuh',
+    hint1: '💡 Isi seringkas yang awak boleh. Selepas ini <b>semua bahagian boleh diedit</b> sebelum muat turun. Semakin banyak awak bagi, semakin kurang perlu edit kemudian.',
+    lblNama: 'Nama Program <span class="hint">(wajib)</span>', phNama: 'Contoh: MAJLIS ASPIRASI MAHASISWA 2026',
+    lblKelab: 'Nama Kelab / Persatuan <span class="hint">(wajib)</span>', phKelab: 'Contoh: Majlis Perwakilan Pelajar',
+    lblKerjasama: 'Dengan Kerjasama <span class="hint">(jika ada)</span>', phKerjasama: 'Contoh: HEP UiTM Cawangan Pahang',
+    lblKampus: 'Kampus', lblTarikh: 'Tarikh', phTarikh: 'Contoh: 10 April 2026',
+    lblMasa: 'Masa', phMasa: '9:00 pagi - 1:00 tengah hari',
+    lblTempat: 'Tempat', phTempat: 'Contoh: Dewan Titiwangsa',
+    lblBil: 'Bilangan Peserta <span class="hint">(anggaran)</span>', phBil: 'Contoh: 100',
+    lblTujuan: 'Tujuan Program <span class="hint">(ayat ringkas — asas utama draf)</span>', phTujuan: 'Contoh: Untuk memperkukuh kompetensi organisasi dan memantapkan kemahiran kepimpinan ahli JPK...',
+    lblSasaran: 'Peringkat / Sasaran', phSasaran: 'Terbuka kepada pelajar UiTM Cawangan Pahang',
+    lblTetamu: 'Tetamu Jemputan <span class="hint">(nama/jawatan, jika ada)</span>', phTetamu: 'Dr. Saharani - Penolong Rektor',
+    lblPengarah: 'Pengarah Program', phPengarah: 'Nama penuh',
+    lblPenasihat: 'Penasihat Program', phPenasihat: 'Nama penuh',
+    lblBajet: 'Maklumat Bajet <span class="hint">(yuran, makan, bilangan — biar AI kira dulu, boleh edit kemudian)</span>', phBajet: 'Contoh: yuran penyertaan RM10 x 100 peserta, makan tengah hari RM7 seorang, banner RM80',
+    lblModel: 'Model AI', lblCache: '⚡ Guna cache jika input sama (jimat kuota AI)',
+    hintPiSdg: '🎯 Pemetaan PI & SDG dicadangkan automatik (percuma) — AI hanya semak & betulkan.',
+    btnDraft: '🤖 Jana Draf Kertas Kerja', btnPromptOnly: '📋 Dapatkan Prompt Sahaja (tanpa jana draf)',
+    statusDraft: 'AI sedang menulis draf anda', phPromptErr: '❌ Isi nama program & nama kelab dulu untuk dapatkan prompt.',
+    promptSum: '📋 Prompt penuh — copy & paste ke AI pilihan awak (ChatGPT, Gemini, dll)',
+    promptHint: '💡 Prompt ini mengandungi semua peraturan + maklumat program awak + senarai PI HEP 2026 & SDG. Copy terus, atau edit ikut citarasa awak. Kalau awak tak suka output system ini — tidak mengapa, guna AI yang awak percaya. 😊',
+    btnCopy: '📋 Salin Prompt', btnRegenPrompt: '🔁 Jana semula dengan prompt ini',
+    secEdit: '2️⃣ Edit Draf — semua bahagian boleh diubah',
+    hintEdit: '✍️ Edit mana-mana medan. Gunakan <b>+ Tambah</b> / <b>✕</b> untuk tambah atau buang baris. Bilang belanja dikira automatik (RM × kuantiti). Lepas siap, klik butang di bawah.',
+    edAsas: '🧾 Maklumat Asas & Cover', edKandungan: '📝 Kandungan Utama',
+    edObjektif: '🎯 3.0 Objektif', edTetamu: '👤 4.6 Tetamu Jemputan', edJK: '👥 Lampiran I — Jawatankuasa',
+    edPI: '📊 7.0 Pemetaan PI HEP', edSDG: '🌍 8.0 SDG', edAturcara: '🗓️ Lampiran II — Aturcara',
+    edBelanja: '💰 Lampiran III — Anggaran Perbelanjaan', edPendapatan: '📥 Anggaran Pendapatan',
+    edKeperluan: '🪑 Keperluan Program', edLogo: '🖼️ Logo (dimasuk ke dalam text box template)',
+    logoHint: '📌 PNG latar telus paling cantik. Gambar akan diubah saiz automatik supaya muat dalam text box.',
+    lblLogoKelab: 'Logo Kelab', lblLogoSDG: 'Logo SDG', lblLogoKJS: 'Logo Pihak Kerjasama',
+    lblNamaP: 'Nama Program', lblKelabE: 'Kelab / Persatuan', lblKJS: 'Dengan Kerjasama',
+    lblPIcover: 'Nombor PI (cover)', lblKampusE: 'Kampus', lblMoto: 'Moto (footer)',
+    lblTarikhE: 'Tarikh', lblMasaE: 'Masa', lblTempatE: 'Tempat',
+    lblAnjuran: 'Anjuran', lblPeringkatE: 'Peringkat / Penglibatan', lblSasaranE: 'Kumpulan Sasaran',
+    lblTujuanE: '1.0 TUJUAN', lblLatar: '2.0 LATAR BELAKANG (termasuk implikasi jika tidak dijalankan)',
+    lblPelaksanaan: '5.0 KAEDAH PELAKSANAAN (cara + impak)', lblPenutup: '9.0 PENUTUP',
+    lblTetamuN: 'Nama', lblTetamuJ: 'Jawatan', lblTetamuP: 'Peranan (penceramah? perasmian?)',
+    lblJKJawatan: 'Jawatan', lblJKNama: 'Nama (xxxxx jika belum ada)',
+    lblPINo: 'No. PI (contoh: KPIB08)', lblPIPenerangan: 'Penerangan PI',
+    lblSDGno: 'No (contoh: 4)', lblSDGnama: 'Nama SDG', lblSDGpenerangan: 'Kaitan dengan program',
+    hari: (i) => `Hari ${i + 1}`, buangHari: '✕ Buang hari', lblTarikhHari: 'Tarikh hari ini',
+    lblMasaAkt: 'Masa (8.00 am)', lblAkt: 'Aktiviti (boleh banyak baris)', tambahAkt: '＋ Tambah Aktiviti',
+    lblKat: 'Nama kategori', lblPerkara: 'Perkara', lblRM: 'RM (1 unit)', lblKuantiti: 'Kuantiti',
+    tambahItem: '＋ Tambah Item', tambahKat: '＋ Tambah kategori', buangKat: '✕ Buang kategori',
+    lblPendNota: '(kosongkan senarai = bahagian ini dibuang dari dokumen)',
+    lblPendPerkara: 'Perkara', lblPendRM: 'RM', lblPendQty: 'Kuantiti', lblPendJumlah: 'Jumlah (RM)', tambahPend: '＋ Tambah Pendapatan',
+    lblKepNota: '(kosongkan senarai = bahagian ini dibuang)', lblKepPerkara: 'Perkara', lblKepQty: 'Kuantiti',
+    lblKepBahagian: 'Bahagian (Unit Fasiliti dll)', lblKepTarikh: 'Tarikh', tambahKep: '＋ Tambah Keperluan',
+    btnSimpan: '💾 Simpan Draf', btnGen: '📄 Jana Docx + PDF (dari draf yang diedit)',
+    statusGen2: 'Menjana dokumen', resultTitle: '✅ Kertas kerja anda siap!',
+    resultHint: '📌 Jangan lupa paste <b>logo kelab, logo SDG dan logo pihak kerjasama</b> ke dalam text box pada dokumen selepas muat turun.',
+    drafDisimpan: '📂 draf disimpan', dahSimpan: '✅ Disimpan', bukaGagal: 'Gagal buka draf: ',
+    tambahHari: '＋ Tambah hari', addObjektif: 'Objektif', addTetamu: 'Tetamu', addJK: 'Jawatankuasa',
+    addItem: 'Item', addPend: 'Pendapatan', addKep: 'Keperluan',
+    dlDocx: '⬇️ Muat turun .docx', dlPdf: '⬇️ Muat turun .pdf',
+  },
+  EN: {
+    topTitle: 'Home', topSub: 'Automated student activity document generation — UiTM Cawangan Pahang',
+    draftsTitle: '📂 Continue a Previous Kertas Kerja', loading: 'Loading list',
+    noDrafts: 'No drafts saved yet. Your first draft will be saved automatically once the AI is done. 💾',
+    openDraft: '📂 Open & continue', savedAt: 'saved', loadFail: '⚠️ Failed to load the draft list',
+    loadFailWhy: (w) => `⚠️ Failed to load the draft list (${w}). Make sure the server is running (<b>npm start</b>) at <b>http://localhost:3000</b>, then press retry below.`,
+    retry: '🔄 Retry',
+    sec1: '1️⃣ Short Form — the AI generates a full draft',
+    hint1: '💡 Fill in as briefly as you can. After this, <b>every section is editable</b> before download. The more you provide, the less you need to edit later.',
+    lblNama: 'Program Name <span class="hint">(required)</span>', phNama: 'e.g. MAJLIS ASPIRASI MAHASISWA 2026',
+    lblKelab: 'Club / Society Name <span class="hint">(required)</span>', phKelab: 'e.g. Student Representative Council',
+    lblKerjasama: 'In Collaboration With <span class="hint">(if any)</span>', phKerjasama: 'e.g. HEP UiTM Cawangan Pahang',
+    lblKampus: 'Campus', lblTarikh: 'Date', phTarikh: 'e.g. 10 April 2026',
+    lblMasa: 'Time', phMasa: '9:00 am - 1:00 pm',
+    lblTempat: 'Venue', phTempat: 'e.g. Dewan Titiwangsa',
+    lblBil: 'Number of Participants <span class="hint">(estimate)</span>', phBil: 'e.g. 100',
+    lblTujuan: 'Programme Purpose <span class="hint">(one sentence — the draft foundation)</span>', phTujuan: 'e.g. To strengthen organisational competence and sharpen the leadership skills of JPK members...',
+    lblSasaran: 'Level / Target', phSasaran: 'Open to UiTM Cawangan Pahang students',
+    lblTetamu: 'Invited Guests <span class="hint">(name/position, if any)</span>', phTetamu: 'Dr. Saharani - Deputy Rector',
+    lblPengarah: 'Programme Director', phPengarah: 'Full name',
+    lblPenasihat: 'Programme Advisor', phPenasihat: 'Full name',
+    lblBajet: 'Budget Info <span class="hint">(fees, meals, counts — let the AI calculate first, editable later)</span>', phBajet: 'e.g. participation fee RM10 x 100 participants, lunch RM7 each, banner RM80',
+    lblModel: 'AI Model', lblCache: '⚡ Use cache for identical input (saves AI quota)',
+    hintPiSdg: '🎯 PI & SDG mapping is suggested automatically (free) — the AI only verifies & corrects it.',
+    btnDraft: '🤖 Generate Kertas Kerja Draft', btnPromptOnly: '📋 Get the Prompt Only (no draft generation)',
+    statusDraft: 'The AI is writing your draft', phPromptErr: '❌ Fill in the programme name & club name first to get the prompt.',
+    promptSum: '📋 Full prompt — copy & paste into your own AI (ChatGPT, Gemini, etc.)',
+    promptHint: '💡 This prompt contains all the rules + your programme info + the PI HEP 2026 & SDG lists. Copy it as-is, or edit it to your taste. If you do not like this system\u2019s output — no problem, use an AI you trust. 😊',
+    btnCopy: '📋 Copy Prompt', btnRegenPrompt: '🔁 Regenerate with this prompt',
+    secEdit: '2️⃣ Edit Draft — every section is editable',
+    hintEdit: '✍️ Edit any field. Use <b>+ Add</b> / <b>✕</b> to add or remove rows. Expenses are auto-calculated (RM × quantity). When done, click the button below.',
+    edAsas: '🧾 Basic Info & Cover', edKandungan: '📝 Main Content',
+    edObjektif: '🎯 3.0 Objectives', edTetamu: '👤 4.6 Invited Guests', edJK: '👥 Appendix I — Committee',
+    edPI: '📊 7.0 PI HEP Mapping', edSDG: '🌍 8.0 SDG', edAturcara: '🗓️ Appendix II — Programme Itinerary',
+    edBelanja: '💰 Appendix III — Budget Estimate', edPendapatan: '📥 Income Estimate',
+    edKeperluan: '🪑 Programme Requirements', edLogo: '🖼️ Logos (inserted into the template text boxes)',
+    logoHint: '📌 Transparent-background PNG looks best. Images are auto-resized to fit the text box.',
+    lblLogoKelab: 'Club Logo', lblLogoSDG: 'SDG Logo', lblLogoKJS: 'Partner Logo',
+    lblNamaP: 'Programme Name', lblKelabE: 'Club / Society', lblKJS: 'In Collaboration With',
+    lblPIcover: 'PI Number (cover)', lblKampusE: 'Campus', lblMoto: 'Motto (footer)',
+    lblTarikhE: 'Date', lblMasaE: 'Time', lblTempatE: 'Venue',
+    lblAnjuran: 'Organiser', lblPeringkatE: 'Level / Involvement', lblSasaranE: 'Target Group',
+    lblTujuanE: '1.0 PURPOSE', lblLatar: '2.0 BACKGROUND (incl. implications if not carried out)',
+    lblPelaksanaan: '5.0 IMPLEMENTATION METHOD (approach + impact)', lblPenutup: '9.0 CLOSING',
+    lblTetamuN: 'Name', lblTetamuJ: 'Position', lblTetamuP: 'Role (speaker? officiator?)',
+    lblJKJawatan: 'Position', lblJKNama: 'Name (xxxxx if not yet assigned)',
+    lblPINo: 'PI No. (e.g. KPIB08)', lblPIPenerangan: 'PI Description',
+    lblSDGno: 'No (e.g. 4)', lblSDGnama: 'SDG Name', lblSDGpenerangan: 'Relevance to the programme',
+    hari: (i) => `Day ${i + 1}`, buangHari: '✕ Remove day', lblTarikhHari: 'Date for this day',
+    lblMasaAkt: 'Time (8.00 am)', lblAkt: 'Activity (multi-line allowed)', tambahAkt: '＋ Add Activity',
+    lblKat: 'Category name', lblPerkara: 'Item', lblRM: 'RM (1 unit)', lblKuantiti: 'Quantity',
+    tambahItem: '＋ Add Item', tambahKat: '＋ Add category', buangKat: '✕ Remove category',
+    lblPendNota: '(empty list = this section is removed from the document)',
+    lblPendPerkara: 'Item', lblPendRM: 'RM', lblPendQty: 'Quantity', lblPendJumlah: 'Amount (RM)', tambahPend: '＋ Add Income',
+    lblKepNota: '(empty list = this section is removed)', lblKepPerkara: 'Item', lblKepQty: 'Quantity',
+    lblKepBahagian: 'Department (Facilities Unit etc.)', lblKepTarikh: 'Date', tambahKep: '＋ Add Requirement',
+    btnSimpan: '💾 Save Draft', btnGen: '📄 Generate Docx + PDF (from the edited draft)',
+    statusGen2: 'Generating document', resultTitle: '✅ Your kertas kerja is ready!',
+    resultHint: '📌 Remember to paste the <b>club logo, SDG logo and partner logo</b> into the document text boxes after downloading.',
+    drafDisimpan: '📂 saved draft', dahSimpan: '✅ Saved', bukaGagal: 'Failed to open draft: ',
+    tambahHari: '＋ Add day', addObjektif: 'Objective', addTetamu: 'Guest', addJK: 'Committee',
+    addItem: 'Item', addPend: 'Income', addKep: 'Requirement',
+    dlDocx: '⬇️ Download .docx', dlPdf: '⬇️ Download .pdf',
+  },
+};
+
+function KK() { return KK_I18N[UI_LANG === 'English' ? 'EN' : 'BM']; }
+function renderTbLang() {
+  $('tb_langBM').classList.toggle('active', UI_LANG !== 'English');
+  $('tb_langEN').classList.toggle('active', UI_LANG === 'English');
+}
+function setUiLang(l) {
+  UI_LANG = l; localStorage.setItem('pd_lang', l);
+  renderTbLang(); renderLangToggle(); applyKkLang();
+}
+$('tb_langBM').addEventListener('click', () => setUiLang('Bahasa Melayu'));
+$('tb_langEN').addEventListener('click', () => setUiLang('English'));
+function applyKkLang() {
+  const t = KK();
+  const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  const setPh = (id, ph) => { const el = $(id); if (el) el.placeholder = ph; };
+  $('topTitle').textContent = t.topTitle;
+  set('tbSub', t.topSub);
+  set('kk_draftsTitle', t.draftsTitle);
+  set('kk_sec1', t.sec1);
+  set('kk_hint1', t.hint1);
+  set('kk_lblNama', t.lblNama); setPh('kk_nama', t.phNama);
+  set('kk_lblKelab', t.lblKelab); setPh('kk_kelab', t.phKelab);
+  set('kk_lblKerjasama', t.lblKerjasama); setPh('kk_kerjasama', t.phKerjasama);
+  set('kk_lblKampus', t.lblKampus);
+  set('kk_lblTarikh', t.lblTarikh); setPh('kk_tarikh', t.phTarikh);
+  set('kk_lblMasa', t.lblMasa); setPh('kk_masa', t.phMasa);
+  set('kk_lblTempat', t.lblTempat); setPh('kk_tempat', t.phTempat);
+  set('kk_lblBil', t.lblBil); setPh('kk_bil', t.phBil);
+  set('kk_lblTujuan', t.lblTujuan); setPh('kk_tujuan', t.phTujuan);
+  set('kk_lblSasaran', t.lblSasaran); setPh('kk_sasaran', t.phSasaran);
+  set('kk_lblTetamu', t.lblTetamu); setPh('kk_tetamu', t.phTetamu);
+  set('kk_lblPengarah', t.lblPengarah); setPh('kk_pengarah', t.phPengarah);
+  set('kk_lblPenasihat', t.lblPenasihat); setPh('kk_penasihat', t.phPenasihat);
+  set('kk_lblBajet', t.lblBajet); setPh('kk_bajet', t.phBajet);
+  set('kk_lblModel', t.lblModel);
+  set('kk_cacheLbl', t.lblCache);
+  set('kk_hintPiSdg', t.hintPiSdg);
+  $('draftBtn').textContent = t.btnDraft;
+  $('promptOnlyBtn').textContent = t.btnPromptOnly;
+  set('kk_promptSum', t.promptSum);
+  set('kk_promptHint', t.promptHint);
+  $('copyPromptBtn').textContent = t.btnCopy;
+  $('regenBtn').textContent = t.btnRegenPrompt;
+  set('kk_secEdit', t.secEdit);
+  set('kk_hintEdit', t.hintEdit);
+  set('kk_logoTitle', t.edLogo);
+  set('kk_lblLogoKelab', t.lblLogoKelab); set('kk_lblLogoSDG', t.lblLogoSDG); set('kk_lblLogoKJS', t.lblLogoKJS);
+  set('kk_logoHint', t.logoHint);
+  $('saveBtn').textContent = t.btnSimpan;
+  $('genBtn').textContent = t.btnGen;
+  set('kk_resultTitle', t.resultTitle);
+  set('kk_resultHint', t.resultHint);
+  $('status2').innerHTML = t.statusGen2 + '<span class="dots"></span>';
+  $('dlDocx').textContent = t.dlDocx; $('dlPdf').textContent = t.dlPdf;
+  renderTeam(); // pd page juga ikut bahasa
+  applyPdLang();
+  if (PD_DRAFT) renderEditor(); // editor labels ikut bahasa
+}
+
 // ===== 🏆 i18n halaman Pertandingan (BM/EN) =====
 const PD_I18N = {
   BM: {
@@ -695,7 +896,7 @@ const PD_I18N = {
 };
 
 function applyPdLang() {
-  const t = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'];
+  const t = PD_I18N[UI_LANG === 'English' ? 'EN' : 'BM'];
   const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
   const setPh = (id, ph) => { const el = $(id); if (el) el.placeholder = ph; };
   set('pd_mainTitle', t.mainTitle);
@@ -791,13 +992,13 @@ function route() {
     PAGE_EDITOR = createEditor($('wordEditorBlank'), { name: 'Document' });
   } else if (hash === '#/pertandingan') {
     if (!hiddenMode()) { location.hash = '#/'; return; }
-    pageId = 'page-pd'; title = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'].topTitle;
+    pageId = 'page-pd'; title = PD_I18N[UI_LANG === 'English' ? 'EN' : 'BM'].topTitle;
   } else if (hash === '#/krisa') {
     pageId = 'page-krisa'; title = '🔒 KRISA (beta)';
     if (!krisaMode()) { location.hash = '#/'; return; }
     initKrisaPage();
   } else if (!m) {
-    pageId = 'page-utama'; title = 'Utama — Kertas Kerja AI';
+    pageId = 'page-utama'; title = `${KK().topTitle} — Kertas Kerja AI`;
   } else {
     const b = BORANGS.find(x => x.id === m[1]);
     if (!b) { location.hash = '#/'; return; }
@@ -1096,6 +1297,7 @@ window.addEventListener('hashchange', route);
 let CURRENT_DRAFT_ID = null;
 
 async function loadDraftList() {
+  const t = KK();
   const box = $('draftList');
   if (!box) return;
   const ctrl = new AbortController();
@@ -1105,24 +1307,24 @@ async function loadDraftList() {
     clearTimeout(timer);
     const j = await res.json();
     if (!j.drafts.length) {
-      box.innerHTML = '<div class="hintbox" style="margin:0;">Tiada draf disimpan lagi. Draf pertama anda akan disimpan automatik selepas AI siap. 💾</div>';
+      box.innerHTML = `<div class="hintbox" style="margin:0;">${t.noDrafts}</div>`;
       return;
     }
     box.innerHTML = j.drafts.map(d => `
       <div class="draftRow">
         <div class="meta">
           <b>${esc(d.name || d.namaProgram || '(tiada nama)')}</b>
-          <small>${esc(d.kelab || '')}${d.tarikh ? ' · ' + esc(d.tarikh) : ''} · disimpan ${esc((d.savedAt || '').slice(0, 16).replace('T', ' '))}</small>
+          <small>${esc(d.kelab || '')}${d.tarikh ? ' · ' + esc(d.tarikh) : ''} · ${t.savedAt} ${esc((d.savedAt || '').slice(0, 16).replace('T', ' '))}</small>
         </div>
-        <button type="button" class="btn-load" data-id="${esc(d.id)}">📂 Buka & sambung</button>
+        <button type="button" class="btn-load" data-id="${esc(d.id)}">${t.openDraft}</button>
       </div>`).join('');
     box.querySelectorAll('.btn-load').forEach(b => b.addEventListener('click', () => openDraft(b.dataset.id)));
   } catch (err) {
     clearTimeout(timer);
-    box.innerHTML = `<div class="hintbox" style="margin:0;">⚠️ Gagal memuatkan senarai draf (${esc(err.name === 'AbortError' ? 'tamat masa' : 'sambungan')}). Pastikan server berjalan (<b>npm start</b>) di <b>http://localhost:3000</b>, lepas tu tekan muat semula di bawah.</div>
-      <button type="button" class="btn-sm" id="retryDrafts" style="margin-top:8px;">🔄 Cuba semula</button>`;
+    box.innerHTML = `${t.loadFailWhy(err.name === 'AbortError' ? 'timeout' : 'connection')}
+      <button type="button" class="btn-sm" id="retryDrafts" style="margin-top:8px;">${t.retry}</button>`;
     $('retryDrafts').addEventListener('click', () => {
-      box.innerHTML = 'Memuatkan senarai<span class="dots"></span>';
+      box.innerHTML = t.loading + '<span class="dots"></span>';
       loadDraftList();
     });
   }
@@ -1136,12 +1338,12 @@ async function openDraft(id) {
     DATA = j.data;
     CURRENT_DRAFT_ID = j.id;
     ['tetamu','jawatankuasa','aturcara','perbelanjaan','pendapatan','keperluanProgram','pemetaanPI','sdg','objektif'].forEach(k => { if (!Array.isArray(DATA[k])) DATA[k] = []; });
-    $('modelBadge').textContent = '📂 draf disimpan';
+    $('modelBadge').textContent = KK().drafDisimpan;
     renderEditor(); updateLogoPreviews();
     $('form').style.display = 'none';
     $('editorCard').style.display = 'block';
     $('editorCard').scrollIntoView({ behavior: 'smooth' });
-  } catch (err) { alert('Gagal buka draf: ' + err.message); }
+  } catch (err) { alert(KK().bukaGagal + err.message); }
 }
 
 function updateLogoPreviews() {
@@ -1336,90 +1538,91 @@ function money(n) {
 }
 
 function renderEditor() {
+  const t = KK();
   const d = DATA;
   let h = '';
 
-  h += `<h2 class="subcard-head">🧾 Maklumat Asas & Cover</h2><div class="subcard">`;
+  h += `<h2 class="subcard-head">${t.edAsas}</h2><div class="subcard">`;
   h += `<div class="row3">
-    ${field('Nama Program', 'namaProgram', d.namaProgram)}
-    ${field('Kelab / Persatuan', 'kelab', d.kelab)}
-    ${field('Dengan Kerjasama', 'kerjasama', d.kerjasama || '')}
+    ${field(t.lblNamaP, 'namaProgram', d.namaProgram)}
+    ${field(t.lblKelabE, 'kelab', d.kelab)}
+    ${field(t.lblKJS, 'kerjasama', d.kerjasama || '')}
   </div>`;
   h += `<div class="row3">
-    ${field('Nombor PI (cover)', 'nomborPI', d.nomborPI || '')}
-    ${field('Kampus', 'kampus', d.kampus || 'Raub')}
-    ${field('Moto (footer)', 'moto', d.moto || '')}
+    ${field(t.lblPIcover, 'nomborPI', d.nomborPI || '')}
+    ${field(t.lblKampusE, 'kampus', d.kampus || 'Raub')}
+    ${field(t.lblMoto, 'moto', d.moto || '')}
   </div>`;
   h += `<div class="row3">
-    ${field('Tarikh', 'tarikh', d.tarikh || '')}
-    ${field('Masa', 'tarikhMasa', d.tarikhMasa || '')}
-    ${field('Tempat', 'tempat', d.tempat || '')}
+    ${field(t.lblTarikhE, 'tarikh', d.tarikh || '')}
+    ${field(t.lblMasaE, 'tarikhMasa', d.tarikhMasa || '')}
+    ${field(t.lblTempatE, 'tempat', d.tempat || '')}
   </div>`;
   h += `<div class="row3">
-    ${field('Anjuran', 'anjuran', d.anjuran || '')}
-    ${field('Peringkat / Penglibatan', 'peringkat', d.peringkat || '')}
-    ${field('Kumpulan Sasaran', 'kumpulanSasaran', d.kumpulanSasaran || '')}
+    ${field(t.lblAnjuran, 'anjuran', d.anjuran || '')}
+    ${field(t.lblPeringkatE, 'peringkat', d.peringkat || '')}
+    ${field(t.lblSasaranE, 'kumpulanSasaran', d.kumpulanSasaran || '')}
   </div>`;
   h += `<div class="row">
-    ${field('Pengarah Program', 'pengarahProgram', d.pengarahProgram || '')}
-    ${field('Penasihat Program', 'penasihatProgram', d.penasihatProgram || '')}
+    ${field(t.lblPengarah, 'pengarahProgram', d.pengarahProgram || '')}
+    ${field(t.lblPenasihat, 'penasihatProgram', d.penasihatProgram || '')}
   </div></div>`;
 
-  h += `<h2 class="subcard-head" style="margin-top:18px;">📝 Kandungan Utama</h2><div class="subcard">`;
-  h += field('1.0 TUJUAN', 'tujuan', d.tujuan || '', { textarea: true, rows: 4 });
-  h += field('2.0 LATAR BELAKANG (termasuk implikasi jika tidak dijalankan)', 'latarBelakang', d.latarBelakang || '', { textarea: true, rows: 5 });
-  h += field('5.0 KAEDAH PELAKSANAAN (cara + impak)', 'pelaksanaan', d.pelaksanaan || '', { textarea: true, rows: 4 });
-  h += field('9.0 PENUTUP', 'penutup', d.penutup || '', { textarea: true, rows: 4 });
+  h += `<h2 class="subcard-head" style="margin-top:18px;">${t.edKandungan}</h2><div class="subcard">`;
+  h += field(t.lblTujuanE, 'tujuan', d.tujuan || '', { textarea: true, rows: 4 });
+  h += field(t.lblLatar, 'latarBelakang', d.latarBelakang || '', { textarea: true, rows: 5 });
+  h += field(t.lblPelaksanaan, 'pelaksanaan', d.pelaksanaan || '', { textarea: true, rows: 4 });
+  h += field(t.lblPenutup, 'penutup', d.penutup || '', { textarea: true, rows: 4 });
   h += `</div>`;
 
-  h += `<h2 class="subcard-head" style="margin-top:18px;">🎯 3.0 Objektif</h2><div class="subcard">${listSimple(d.objektif, 'objektif', 'Objektif')}</div>`;
+  h += `<h2 class="subcard-head" style="margin-top:18px;">${t.edObjektif}</h2><div class="subcard">${listSimple(d.objektif, 'objektif', KK().addObjektif)}</div>`;
 
-  h += `<h2 class="subcard-head" style="margin-top:18px;">👤 4.6 Tetamu Jemputan</h2><div class="subcard">${listObj(d.tetamu, 'tetamu', [
-    { k: 'nama', label: 'Nama' }, { k: 'jawatan', label: 'Jawatan' }, { k: 'peranan', label: 'Peranan (penceramah? perasmian?)' }
-  ], 'Tetamu')}</div>`;
+  h += `<h2 class="subcard-head" style="margin-top:18px;">${t.edTetamu}</h2><div class="subcard">${listObj(d.tetamu, 'tetamu', [
+    { k: 'nama', label: t.lblTetamuN }, { k: 'jawatan', label: t.lblTetamuJ }, { k: 'peranan', label: t.lblTetamuP }
+  ], KK().addTetamu)}</div>`;
 
-  h += `<h2 class="subcard-head" style="margin-top:18px;">👥 Lampiran I — Jawatankuasa</h2><div class="subcard">${listObj(d.jawatankuasa, 'jawatankuasa', [
-    { k: 'jawatan', label: 'Jawatan' }, { k: 'nama', label: 'Nama (xxxxx jika belum ada)' }
-  ], 'Jawatankuasa')}</div>`;
+  h += `<h2 class="subcard-head" style="margin-top:18px;">${t.edJK}</h2><div class="subcard">${listObj(d.jawatankuasa, 'jawatankuasa', [
+    { k: 'jawatan', label: t.lblJKJawatan }, { k: 'nama', label: t.lblJKNama }
+  ], KK().addJK)}</div>`;
 
-  h += `<h2 class="subcard-head" style="margin-top:18px;">📊 7.0 Pemetaan PI HEP</h2><div class="subcard">${listObj(d.pemetaanPI, 'pemetaanPI', [
-    { k: 'no', label: 'No. PI (contoh: KPIB08)' }, { k: 'penerangan', label: 'Penerangan PI' }
+  h += `<h2 class="subcard-head" style="margin-top:18px;">${t.edPI}</h2><div class="subcard">${listObj(d.pemetaanPI, 'pemetaanPI', [
+    { k: 'no', label: t.lblPINo }, { k: 'penerangan', label: t.lblPIPenerangan }
   ], 'PI')}</div>`;
 
-  h += `<h2 class="subcard-head" style="margin-top:18px;">🌍 8.0 SDG</h2><div class="subcard">${listObj(d.sdg, 'sdg', [
-    { k: 'no', label: 'No (contoh: 4)' }, { k: 'nama', label: 'Nama SDG' }, { k: 'penerangan', label: 'Kaitan dengan program', textarea: true, rows: 3 }
+  h += `<h2 class="subcard-head" style="margin-top:18px;">${t.edSDG}</h2><div class="subcard">${listObj(d.sdg, 'sdg', [
+    { k: 'no', label: t.lblSDGno }, { k: 'nama', label: t.lblSDGnama }, { k: 'penerangan', label: t.lblSDGpenerangan, textarea: true, rows: 3 }
   ], 'SDG')}</div>`;
 
-  h += `<h2 class="subcard-head" style="margin-top:18px;">🗓️ Lampiran II — Aturcara</h2>`;
+  h += `<h2 class="subcard-head" style="margin-top:18px;">${t.edAturcara}</h2>`;
   d.aturcara.forEach((day, di) => {
-    h += `<div class="subcard"><h3>Hari ${di + 1}
-      <span><button type="button" class="btn-sm btn-x" data-act="del" data-arr="aturcara" data-idx="${di}">✕ Buang hari</button></span></h3>
-      ${field('Tarikh hari ini', `aturcara.${di}.tarikh`, day.tarikh || '')}`;
-    h += listObj(day.aktiviti, `aturcara.${di}.aktiviti`, [{ k: 'masa', label: 'Masa (8.00 am)' }, { k: 'aktiviti', label: 'Aktiviti (boleh banyak baris)', textarea: true, rows: 2 }], 'Aktiviti');
+    h += `<div class="subcard"><h3>${t.hari(di)}
+      <span><button type="button" class="btn-sm btn-x" data-act="del" data-arr="aturcara" data-idx="${di}">${t.buangHari}</button></span></h3>
+      ${field(t.lblTarikhHari, `aturcara.${di}.tarikh`, day.tarikh || '')}`;
+    h += listObj(day.aktiviti, `aturcara.${di}.aktiviti`, [{ k: 'masa', label: t.lblMasaAkt }, { k: 'aktiviti', label: t.lblAkt, textarea: true, rows: 2 }], 'Aktiviti');
     h += `</div>`;
   });
-  h += `<button type="button" class="btn-sm" data-act="addDay">＋ Tambah hari</button>`;
+  h += `<button type="button" class="btn-sm" data-act="addDay">${t.tambahHari}</button>`;
 
-  h += `<h2 class="subcard-head" style="margin-top:18px;">💰 Lampiran III — Anggaran Perbelanjaan</h2>`;
+  h += `<h2 class="subcard-head" style="margin-top:18px;">${t.edBelanja}</h2>`;
   d.perbelanjaan.forEach((kat, ki) => {
     const total = (kat.item || []).reduce((s, it) => s + (parseFloat(it.rmUnit) || 0) * (parseFloat(it.kuantiti) || 0), 0);
     h += `<div class="subcard"><h3>${esc(kat.kategori || 'KATEGORI')} — RM ${money(total)}
-      <span><button type="button" class="btn-sm btn-x" data-act="del" data-arr="perbelanjaan" data-idx="${ki}">✕ Buang kategori</button></span></h3>
-      ${field('Nama kategori', `perbelanjaan.${ki}.kategori`, kat.kategori || '')}`;
+      <span><button type="button" class="btn-sm btn-x" data-act="del" data-arr="perbelanjaan" data-idx="${ki}">${t.buangKat}</button></span></h3>
+      ${field(t.lblKat, `perbelanjaan.${ki}.kategori`, kat.kategori || '')}`;
     h += listObj(kat.item, `perbelanjaan.${ki}.item`, [
-      { k: 'perkara', label: 'Perkara' }, { k: 'rmUnit', label: 'RM (1 unit)' }, { k: 'kuantiti', label: 'Kuantiti' }
-    ], 'Item');
+      { k: 'perkara', label: t.lblPerkara }, { k: 'rmUnit', label: t.lblRM }, { k: 'kuantiti', label: t.lblKuantiti }
+    ], KK().addItem);
     h += `</div>`;
   });
-  h += `<button type="button" class="btn-sm" data-act="addKat">＋ Tambah kategori</button>`;
+  h += `<button type="button" class="btn-sm" data-act="addKat">＋ ${t.tambahKat.replace('＋ ', '')}</button>`;
 
-  h += `<h2 class="subcard-head" style="margin-top:18px;">📥 Anggaran Pendapatan <span class="hint">(kosongkan senarai = bahagian ini dibuang dari dokumen)</span></h2><div class="subcard">${listObj(d.pendapatan, 'pendapatan', [
-    { k: 'perkara', label: 'Perkara' }, { k: 'rm', label: 'RM' }, { k: 'kuantiti', label: 'Kuantiti' }, { k: 'jumlah', label: 'Jumlah (RM)' }
-  ], 'Pendapatan')}</div>`;
+  h += `<h2 class="subcard-head" style="margin-top:18px;">${t.edPendapatan} <span class="hint">${t.lblPendNota}</span></h2><div class="subcard">${listObj(d.pendapatan, 'pendapatan', [
+    { k: 'perkara', label: t.lblPendPerkara }, { k: 'rm', label: t.lblPendRM }, { k: 'kuantiti', label: t.lblPendQty }, { k: 'jumlah', label: t.lblPendJumlah }
+  ], KK().addPend)}</div>`;
 
-  h += `<h2 class="subcard-head" style="margin-top:18px;">🪑 Keperluan Program <span class="hint">(kosongkan senarai = bahagian ini dibuang)</span></h2><div class="subcard">${listObj(d.keperluanProgram, 'keperluanProgram', [
-    { k: 'perkara', label: 'Perkara' }, { k: 'kuantiti', label: 'Kuantiti' }, { k: 'bahagian', label: 'Bahagian (Unit Fasiliti dll)' }, { k: 'tarikh', label: 'Tarikh' }
-  ], 'Keperluan')}</div>`;
+  h += `<h2 class="subcard-head" style="margin-top:18px;">${t.edKeperluan} <span class="hint">${t.lblKepNota}</span></h2><div class="subcard">${listObj(d.keperluanProgram, 'keperluanProgram', [
+    { k: 'perkara', label: t.lblKepPerkara }, { k: 'kuantiti', label: t.lblKepQty }, { k: 'bahagian', label: t.lblKepBahagian }, { k: 'tarikh', label: t.lblKepTarikh }
+  ], KK().addKep)}</div>`;
 
   $('editor').innerHTML = h;
 }
@@ -1486,17 +1689,16 @@ $('genBtn').addEventListener('click', async () => {
 let DATA = null;
 renderNav();
 route();
+applyKkLang();
 
 // ================== 🏆 PERTANDINGAN INOVASI ==================
-let PD_DRAFT = null, PD_PID = null, PD_TEAM = [];
-let PD_LANG = localStorage.getItem('pd_lang') || 'Bahasa Melayu';
 
 function renderLangToggle() {
-  $('pd_langBM').classList.toggle('active', PD_LANG !== 'English');
-  $('pd_langEN').classList.toggle('active', PD_LANG === 'English');
+  $('pd_langBM').classList.toggle('active', UI_LANG !== 'English');
+  $('pd_langEN').classList.toggle('active', UI_LANG === 'English');
 }
-$('pd_langBM').addEventListener('click', () => { PD_LANG = 'Bahasa Melayu'; localStorage.setItem('pd_lang', PD_LANG); renderLangToggle(); applyPdLang(); });
-$('pd_langEN').addEventListener('click', () => { PD_LANG = 'English'; localStorage.setItem('pd_lang', PD_LANG); renderLangToggle(); applyPdLang(); });
+$('pd_langBM').addEventListener('click', () => setUiLang('Bahasa Melayu'));
+$('pd_langEN').addEventListener('click', () => setUiLang('English'));
 renderLangToggle();
 applyPdLang();
 
@@ -1511,7 +1713,7 @@ function pdProject() {
 }
 
 function renderTeam() {
-  const L = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'];
+  const L = PD_I18N[UI_LANG === 'English' ? 'EN' : 'BM'];
   const box = $('pd_team');
   const OPTS = (v) => [
     `<option value="Ketua Projek" ${v === 'Ketua Projek' ? 'selected' : ''}>${L.optKetua}</option>`,
@@ -1575,7 +1777,7 @@ $('pd_generateBtn').addEventListener('click', async () => {
     const files = [...$('pd_folder').files].slice(0, 40);
     let pid = PD_PID;
     if (files.length) {
-      $('pd_status').innerHTML = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'].statusUpload(files.length);
+      $('pd_status').innerHTML = PD_I18N[UI_LANG === 'English' ? 'EN' : 'BM'].statusUpload(files.length);
       const fd = new FormData();
       if (pid) fd.append('pid', pid);
       files.forEach(f => fd.append('files', f, f.name));
@@ -1587,10 +1789,10 @@ $('pd_generateBtn').addEventListener('click', async () => {
       pid = up.pid; PD_PID = pid;
     }
     // 2) jana dengan AI
-    $('pd_status').innerHTML = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'].statusGen;
+    $('pd_status').innerHTML = PD_I18N[UI_LANG === 'English' ? 'EN' : 'BM'].statusGen;
     const res = await fetch('/api/pertandingan/generate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pid, project: pdProject(), lang: PD_LANG, model: ($('modelSelect')?.value || 'glm-5.3-flash') }),
+      body: JSON.stringify({ pid, project: pdProject(), lang: UI_LANG, model: ($('modelSelect')?.value || 'glm-5.3-flash') }),
     });
     const j = await res.json();
     if (!res.ok) throw new Error(j.error || 'Gagal');
@@ -1603,13 +1805,13 @@ $('pd_generateBtn').addEventListener('click', async () => {
     $('pd_error').textContent = '❌ ' + err.message; $('pd_error').style.display = 'block';
   } finally {
     $('pd_generateBtn').disabled = false; $('pd_status').style.display = 'none';
-    $('pd_status').innerHTML = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'].statusGen;
+    $('pd_status').innerHTML = PD_I18N[UI_LANG === 'English' ? 'EN' : 'BM'].statusGen;
   }
 });
 
 function updateWordCount() {
   const n = ($('pd_abstract').value.trim().match(/\S+/g) || []).length;
-  const L = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'];
+  const L = PD_I18N[UI_LANG === 'English' ? 'EN' : 'BM'];
   const wc = $('pd_wordcount');
   wc.textContent = L.words(n);
   wc.style.color = n > 250 ? '#b03030' : '#237a37';
