@@ -2,11 +2,11 @@
 
 AI helper yang menjana dokumen rasmi aktiviti pelajar **UiTM Cawangan Pahang** secara automatik:
 
-- 🤖 **Kertas Kerja (DEM 2026)** — isi borang ringkas → AI tulis penuh (Tujuan, Latar Belakang, Objektif, Pemetaan PI HEP 2026, SDG, Aturcara, Anggaran Perbelanjaan, Penutup) → **edit sebelum muat turun** (.docx + .pdf)
+- 🤖 **Paperwork (DEM 2026)** — isi borang ringkas → AI tulis penuh (Tujuan, Latar Belakang, Objektif, Pemetaan PI HEP 2026, SDG, Aturcara, Anggaran Perbelanjaan, Penutup) → **edit sebelum muat turun** (.docx + .pdf)
 - 🧾 **Subpage untuk semua borang** (Borang C, Minit Mesyuarat, Laporan Aktiviti/SDG, Borang K/L/L1/L2, Buletin, Tuntutan Dana, e-Merit, Sijil, Surat Rasmi, dll) — template dibuka dalam **Word Editor** terbina dalam, boleh edit & export kedua-dua format
-- ✨ **Auto-isi borang** daripada kertas kerja terdahulu (AI)
+- ✨ **Auto-isi borang** daripada paperwork terdahulu (AI)
 - ✍️ **Word Editor** gaya ringkas: bold/italic/font/warna/jadual/gambar/pemisah muka surat
-- 📂 Upload kertas kerja sendiri (.docx) untuk diedit dalam sistem
+- 📂 Upload paperwork sendiri (.docx) untuk diedit dalam sistem
 - 📋 **Prompt transparan** — prompt penuh dipaparkan & boleh disalin ke AI pilihan sendiri
 - 💾 Simpan/sambung draf + upload logo kelab/SDG/kerjasama terus ke text box template
 
@@ -47,7 +47,7 @@ npm start                      # buka http://localhost:3000
 ```
 server.js                 ← API utama (draft, generate, doc-save, autofill, upload, drafts, krisa)
 src/ai-client.js          ← [DIKONGSI] panggilan OpenCode Go gateway (OpenAI-compatible)
-src/hep/                  ← [MODUL HEP] kertas kerja & borang UiTM
+src/hep/                  ← [MODUL HEP] paperwork & borang UiTM
   prompt.js               ← prompt sistem + senarai PI HEP 2026 + SDG
   pi-sdg.js               ← rujukan PI & SDG
   fill_template.py        ← isi kandungan ke template DEM 2026 (python-docx)
@@ -71,9 +71,9 @@ data/pertandingan/        ← [PERTANDINGAN] uploads folder projek, projects, ou
 
 | Endpoint | Fungsi |
 |---|---|
-| `POST /api/draft` | Borang ringkas → draf JSON kertas kerja (AI) + prompt penuh |
+| `POST /api/draft` | Borang ringkas → draf JSON paperwork (AI) + prompt penuh |
 | `POST /api/generate` | Data (sudah diedit) → .docx + .pdf |
-| `POST /api/autofill` | Auto-isi borang lain daripada kertas kerja (AI) |
+| `POST /api/autofill` | Auto-isi borang lain daripada paperwork (AI) |
 | `GET /api/template-html/:file` | Template borang → HTML untuk Word Editor |
 | `POST /api/doc-convert` | Upload .docx user → HTML (boleh edit) |
 | `POST /api/doc-save` | HTML editor → .docx + .pdf |

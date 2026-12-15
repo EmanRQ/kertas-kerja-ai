@@ -152,7 +152,7 @@
   <div class="page active" id="page-utama">
 
     <div class="card" id="draftsCard">
-      <h2 id="kk_draftsTitle">📂 Sambung Kertas Kerja Terdahulu</h2>
+      <h2 id="kk_draftsTitle">📂 Sambung Paperwork Terdahulu</h2>
       <div id="draftList" style="font-size:.9rem;">Memuatkan senarai<span class="dots"></span></div>
     </div>
 
@@ -247,7 +247,7 @@
       </label>
       <div class="hintbox" style="margin-top:10px;" id="kk_hintPiSdg">🎯 Pemetaan PI &amp; SDG di<span style="font-weight:700;">cadangkan automatik (percuma)</span> — AI hanya semak &amp; betulkan.</div>
 
-      <button type="submit" class="primary" id="draftBtn">🤖 Jana Draf Kertas Kerja</button>
+      <button type="submit" class="primary" id="draftBtn">🤖 Jana Draf Paperwork</button>
       <button type="button" class="secondary" id="promptOnlyBtn" style="margin-top:10px;">📋 Dapatkan Prompt Sahaja (tanpa jana draf)</button>
       <div class="status" id="status">AI sedang menulis draf anda<span class="dots"></span></div>
       <div class="error" id="error"></div>
@@ -315,7 +315,7 @@
   <div class="page" id="page-word">
     <div class="card">
       <h2>📝 Word Editor — dokumen kosong</h2>
-      <div class="hintbox">💡 Editor ringkas gaya Word: taip terus, guna toolbar untuk format. Klik <b>📂 Buka Fail</b> untuk edit kertas kerja .docx awak sendiri. Lepas siap, muat turun sebagai <b>DOCX</b> atau <b>PDF</b>. Nota: design dokumen yang kompleks mungkin berubah sedikit selepas edit (kandungan kekal).</div>
+      <div class="hintbox">💡 Editor ringkas gaya Word: taip terus, guna toolbar untuk format. Klik <b>📂 Buka Fail</b> untuk edit paperwork .docx awak sendiri. Lepas siap, muat turun sebagai <b>DOCX</b> atau <b>PDF</b>. Nota: design dokumen yang kompleks mungkin berubah sedikit selepas edit (kandungan kekal).</div>
       <div id="wordEditorBlank">Memuatkan editor<span class="dots"></span></div>
     </div>
   </div>
@@ -589,7 +589,9 @@ const BORANGS = [
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// ===== 🔒 Mod tersembunyi: ketik logo 3 kali (KRISA + Pertandingan) =====
+// ===== 🔒 Modul tersembunyi (KRISA & Pertandingan): ketuk logo ACTiGen 3 kali =====
+const hiddenMode = () => localStorage.getItem('kk_krisa') === '1';
+const krisaMode = hiddenMode;
 let krisaTaps = 0, krisaTapTimer = null;
 document.querySelector('.side-head b').addEventListener('click', () => {
   krisaTaps++;
@@ -600,23 +602,20 @@ document.querySelector('.side-head b').addEventListener('click', () => {
     if (!localStorage.getItem('kk_krisa')) {
       localStorage.setItem('kk_krisa', '1');
       renderNav();
-      alert('🔒 Mod tersembunyi diaktifkan! (KRISA & Pertandingan Inovasi)');
+      alert('🔒 Hidden mode ON! (KRISA & Innovation Competition)');
     } else {
       localStorage.removeItem('kk_krisa');
       renderNav();
-      alert('🔓 Mod tersembunyi dimatikan.');
+      alert('🔓 Hidden mode OFF.');
     }
   }
 });
 
-const hiddenMode = () => localStorage.getItem('kk_krisa') === '1';
-const krisaMode = hiddenMode; // nama lama
-
-// ===== 🏠 i18n halaman Utama (Kertas Kerja) =====
+// ===== 🏠 i18n halaman Utama (Paperwork) =====
 const KK_I18N = {
   BM: {
     topTitle: 'Utama', topSub: 'Penjanaan automatik dokumen aktiviti pelajar — UiTM Cawangan Pahang',
-    draftsTitle: '📂 Sambung Kertas Kerja Terdahulu', loading: 'Memuatkan senarai',
+    draftsTitle: '📂 Sambung Paperwork Terdahulu', loading: 'Memuatkan senarai',
     noDrafts: 'Tiada draf disimpan lagi. Draf pertama anda akan disimpan automatik selepas AI siap. 💾',
     openDraft: '📂 Buka & sambung', savedAt: 'disimpan', loadFail: '⚠️ Gagal memuatkan senarai draf',
     loadFailWhy: (w) => `⚠️ Gagal memuatkan senarai draf (${w}). Pastikan server berjalan (<b>npm start</b>) di <b>http://localhost:3000</b>, lepas tu tekan muat semula di bawah.`,
@@ -638,7 +637,7 @@ const KK_I18N = {
     lblBajet: 'Maklumat Bajet <span class="hint">(yuran, makan, bilangan — biar AI kira dulu, boleh edit kemudian)</span>', phBajet: 'Contoh: yuran penyertaan RM10 x 100 peserta, makan tengah hari RM7 seorang, banner RM80',
     lblModel: 'Model AI', lblCache: '⚡ Guna cache jika input sama (jimat kuota AI)',
     hintPiSdg: '🎯 Pemetaan PI & SDG dicadangkan automatik (percuma) — AI hanya semak & betulkan.',
-    btnDraft: '🤖 Jana Draf Kertas Kerja', btnPromptOnly: '📋 Dapatkan Prompt Sahaja (tanpa jana draf)',
+    btnDraft: '🤖 Jana Draf Paperwork', btnPromptOnly: '📋 Dapatkan Prompt Sahaja (tanpa jana draf)',
     statusDraft: 'AI sedang menulis draf anda', phPromptErr: '❌ Isi nama program & nama kelab dulu untuk dapatkan prompt.',
     promptSum: '📋 Prompt penuh — copy & paste ke AI pilihan awak (ChatGPT, Gemini, dll)',
     promptHint: '💡 Prompt ini mengandungi semua peraturan + maklumat program awak + senarai PI HEP 2026 & SDG. Copy terus, atau edit ikut citarasa awak. Kalau awak tak suka output system ini — tidak mengapa, guna AI yang awak percaya. 😊',
@@ -680,7 +679,7 @@ const KK_I18N = {
   },
   EN: {
     topTitle: 'Home', topSub: 'Automated student activity document generation — UiTM Cawangan Pahang',
-    draftsTitle: '📂 Continue a Previous Kertas Kerja', loading: 'Loading list',
+    draftsTitle: '📂 Continue a Previous Paperwork', loading: 'Loading list',
     noDrafts: 'No drafts saved yet. Your first draft will be saved automatically once the AI is done. 💾',
     openDraft: '📂 Open & continue', savedAt: 'saved', loadFail: '⚠️ Failed to load the draft list',
     loadFailWhy: (w) => `⚠️ Failed to load the draft list (${w}). Make sure the server is running (<b>npm start</b>) at <b>http://localhost:3000</b>, then press retry below.`,
@@ -702,7 +701,7 @@ const KK_I18N = {
     lblBajet: 'Budget Info <span class="hint">(fees, meals, counts — let the AI calculate first, editable later)</span>', phBajet: 'e.g. participation fee RM10 x 100 participants, lunch RM7 each, banner RM80',
     lblModel: 'AI Model', lblCache: '⚡ Use cache for identical input (saves AI quota)',
     hintPiSdg: '🎯 PI & SDG mapping is suggested automatically (free) — the AI only verifies & corrects it.',
-    btnDraft: '🤖 Generate Kertas Kerja Draft', btnPromptOnly: '📋 Get the Prompt Only (no draft generation)',
+    btnDraft: '🤖 Generate Paperwork Draft', btnPromptOnly: '📋 Get the Prompt Only (no draft generation)',
     statusDraft: 'The AI is writing your draft', phPromptErr: '❌ Fill in the programme name & club name first to get the prompt.',
     promptSum: '📋 Full prompt — copy & paste into your own AI (ChatGPT, Gemini, etc.)',
     promptHint: '💡 This prompt contains all the rules + your programme info + the PI HEP 2026 & SDG lists. Copy it as-is, or edit it to your taste. If you do not like this system\u2019s output — no problem, use an AI you trust. 😊',
@@ -735,7 +734,7 @@ const KK_I18N = {
     lblKepNota: '(empty list = this section is removed)', lblKepPerkara: 'Item', lblKepQty: 'Quantity',
     lblKepBahagian: 'Department (Facilities Unit etc.)', lblKepTarikh: 'Date', tambahKep: '＋ Add Requirement',
     btnSimpan: '💾 Save Draft', btnGen: '📄 Generate Docx + PDF (from the edited draft)',
-    statusGen2: 'Generating document', resultTitle: '✅ Your kertas kerja is ready!',
+    statusGen2: 'Generating document', resultTitle: '✅ Your paperwork is ready!',
     resultHint: '📌 Remember to paste the <b>club logo, SDG logo and partner logo</b> into the document text boxes after downloading.',
     drafDisimpan: '📂 saved draft', dahSimpan: '✅ Saved', bukaGagal: 'Failed to open draft: ',
     tambahHari: '＋ Add day', addObjektif: 'Objective', addTetamu: 'Guest', addJK: 'Committee',
@@ -751,7 +750,8 @@ function renderTbLang() {
 }
 function setUiLang(l) {
   UI_LANG = l; localStorage.setItem('pd_lang', l);
-  renderTbLang(); renderLangToggle(); applyKkLang();
+  renderTbLang(); renderNav(); renderLangToggle(); applyKkLang();
+  route(); // muat semula halaman semasa dengan bahasa baharu
 }
 $('tb_langBM').addEventListener('click', () => setUiLang('Bahasa Melayu'));
 $('tb_langEN').addEventListener('click', () => setUiLang('English'));
@@ -931,10 +931,80 @@ function applyPdLang() {
 }
 
 
+// ===== 🌐 Terjemahan nav (nama & kategori borang ikut bahasa) =====
+const NAV_I18N = {
+  CATS: {
+    kertas: { EN: "Proposal Papers" }, laporan: { EN: "Reports" },
+    borang: { EN: "Activity Forms" }, surat: { EN: "Letters & Memos" },
+  },
+  NAMES: {
+    "kertas-kerja": { EN: "Paperwork (DEM 2026)" },
+    "borang-c": { EN: "Form C (Activity Proposal)" },
+    "minit-mesyuarat": { EN: "Meeting Minutes" },
+    "laporan-aktiviti": { EN: "Activity Report" },
+    "laporan-sdg": { EN: "SDG Report" },
+    "borang-k": { EN: "Form K — Submission Verification" },
+    "borang-l": { EN: "Form L — Checklist" },
+    "borang-l1": { EN: "Form L1 — Activity Evaluation" },
+    "borang-l2": { EN: "Form L2 — Closing Report" },
+    "buletin": { EN: "Activity Bulletin" },
+    "borang-pemenang": { EN: "Winners Form" },
+    "borang-pindaan-pembatalan": { EN: "Activity Amendment / Cancellation" },
+    "tuntutan-dana": { EN: "Fund Claim" },
+    "tuntutan-honorarium": { EN: "Honorarium Claim" },
+    "borang-g-merit": { EN: "Form G — e-Merit" },
+    "borang-g-kupon": { EN: "Form G — Voucher" },
+    "borang-h-sijil": { EN: "Form H — Certificate" },
+    "surat-permohonan-program": { EN: "Programme Application Letter" },
+    "rujukan-surat-menyurat": { EN: "Correspondence Reference" },
+    "letterhead-2026": { EN: "UiTM Letterhead 2026" },
+    "arahan-penceramah": { EN: "Speaker Review Instructions" },
+    "memo-penyerahan-mc": { EN: "MC Submission Memo" },
+    "format-surat-2-helai": { EN: "2-Page Letter Format" },
+  },
+  DESC: {
+    "kertas-kerja": { EN: "Student Activity Proposal Paper in the DEM 2026 format. The AI writes everything: Purpose, Background, Objectives, PI HEP 2026 mapping, SDGs, Itinerary, Budget Estimate and Closing." },
+    "borang-c": { EN: "Form C — student activity proposal paper (2023 revision). Used to apply for student activity approval from the HEP." },
+    "minit-mesyuarat": { EN: "Official meeting minutes template for clubs and societies." },
+    "laporan-aktiviti": { EN: "Student activity report template after a programme is completed." },
+    "laporan-sdg": { EN: "Activity report with Sustainable Development Goals (SDG) mapping." },
+    "borang-k": { EN: "Student activity report submission verification form (HEP)." },
+    "borang-l": { EN: "Latest student activity report checklist (HEP)." },
+    "borang-l1": { EN: "Student activity evaluation form (HEP)." },
+    "borang-l2": { EN: "Student activity organising closing report form." },
+    "buletin": { EN: "Student activity bulletin template (includes a sample March-semester bulletin)." },
+    "borang-pemenang": { EN: "Student activity winners form." },
+    "borang-pindaan-pembatalan": { EN: "Form to amend or cancel an approved student activity." },
+    "tuntutan-dana": { EN: "Club and society activity fund claim form." },
+    "tuntutan-honorarium": { EN: "Speaker or facilitator honorarium claim form." },
+    "borang-g-merit": { EN: "Student activity e-Merit application form." },
+    "borang-g-kupon": { EN: "Student activity voucher application form." },
+    "borang-h-sijil": { EN: "Student activity certificate application form." },
+    "surat-permohonan-program": { EN: "Official letter to apply for a programme — latest 2026 format." },
+    "rujukan-surat-menyurat": { EN: "Complete 2026 student club correspondence format reference." },
+    "letterhead-2026": { EN: "Official UiTM Cawangan Pahang (Kampus Raub) 2026 letterhead." },
+    "arahan-penceramah": { EN: "Speaker review instructions with a checklist." },
+    "memo-penyerahan-mc": { EN: "Memo on submitting MCs (minute circulars) or supporting documents." },
+    "format-surat-2-helai": { EN: "Sample 2-page official letter format (2026)." },
+  },
+};
+function catName(c) {
+  if (UI_LANG === 'English' && NAV_I18N.CATS[c.id]) return NAV_I18N.CATS[c.id].EN;
+  return c.name;
+}
+function borangName(b) {
+  if (UI_LANG === 'English' && NAV_I18N.NAMES[b.id]) return NAV_I18N.NAMES[b.id].EN;
+  return b.name;
+}
+function borangDesc(b) {
+  if (UI_LANG === 'English' && NAV_I18N.DESC[b.id]) return NAV_I18N.DESC[b.id].EN;
+  return b.desc;
+}
+
 function renderNav() {
   let h = `<a href="#/" class="navLink" data-route="/">🏠 ACTiGen <span class="ai">AI ✨</span></a>`;
   if (hiddenMode()) {
-    h += `<a href="#/pertandingan" class="navLink" data-route="/pertandingan">🏆 Pertandingan Inovasi <span class="ai">AI ✨</span></a>
+    h += `<a href="#/pertandingan" class="navLink" data-route="/pertandingan">🏆 ${PD_I18N[UI_LANG === 'English' ? 'EN' : 'BM'].topTitle.replace('🏆 ', '')} <span class="ai">AI ✨</span></a>
           <a href="#/word" class="navLink" data-route="/word">📝 Word Editor</a>
           <a href="#/krisa" class="navLink" data-route="/krisa">🔒 KRISA <span class="ai">beta</span></a>`;
   }
@@ -942,12 +1012,12 @@ function renderNav() {
     const items = BORANGS.filter(b => b.cat === cat.id);
     h += `
       <button type="button" class="navGroupBtn ${ci === 0 ? 'open' : ''}" data-group="${cat.id}">
-        <span>${cat.icon} ${esc(cat.name)}</span><span class="chev">▾</span>
+        <span>${cat.icon} ${esc(catName(cat))}</span><span class="chev">▾</span>
       </button>
       <div class="navGroup ${ci === 0 ? 'open' : ''}" id="group-${cat.id}">
         ${items.map(b => `
           <a href="#/borang/${b.id}" class="navLink" data-route="/borang/${b.id}">
-            ${esc(b.name)}${b.ai ? '<span class="ai">AI ✨</span>' : ''}
+            ${esc(borangName(b))}${b.ai ? '<span class="ai">AI ✨</span>' : ''}
           </a>`).join('')}
       </div>`;
   });
@@ -1003,7 +1073,7 @@ function route() {
     const b = BORANGS.find(x => x.id === m[1]);
     if (!b) { location.hash = '#/'; return; }
     renderBorangPage(b);
-    pageId = 'page-borang'; title = b.name;
+    pageId = 'page-borang'; title = borangName(b);
     PAGE_BORANG = b;
   }
 
@@ -1038,14 +1108,14 @@ function renderBorangPage(b) {
       <div class="borang-head">
         <div class="borang-icon">${b.icon}</div>
         <div>
-          <h2 style="margin-bottom:6px;">${esc(b.name)}</h2>
-          <span class="badge">${cat.icon} ${esc(cat.name)}</span>
+          <h2 style="margin-bottom:6px;">${esc(borangName(b))}</h2>
+          <span class="badge">${cat.icon} ${esc(catName(cat))}</span>
           ${aiBadge}
         </div>
       </div>
-      <p style="line-height:1.6; margin:14px 0;">${esc(b.desc)}</p>
+      <p style="line-height:1.6; margin:14px 0;">${esc(borangDesc(b))}</p>
       ${b.ai ? `
-        <div class="hintbox">✨ Auto-isi: pilih kertas kerja terdahulu → AI akan tulis kandungan borang ini → edit bila-bila sebelum muat turun.</div>` : `
+        <div class="hintbox">✨ Auto-isi: pilih paperwork terdahulu → AI akan tulis kandungan borang ini → edit bila-bila sebelum muat turun.</div>` : `
         <div class="hintbox">📌 Muat turun template asal atau edit terus dalam editor di bawah.</div>`}
       <div class="dl">${dl.join('')}</div>
     </div>`;
@@ -1054,7 +1124,7 @@ function renderBorangPage(b) {
     h += `
     <div class="card" id="autofillCard">
       <h2>🤖 Auto-isi kandungan borang (AI)</h2>
-      <label>Pilih kertas kerja terdahulu <span class="hint">(data dipakai untuk isi borang)</span></label>
+      <label>Pilih paperwork terdahulu <span class="hint">(data dipakai untuk isi borang)</span></label>
       <select id="afDraft"><option value="">— Tiada / isi manual —</option></select>
       <label>Tambahan / nota khas <span class="hint">(pilihan)</span></label>
       <textarea id="afNota" rows="2" placeholder="Contoh: tumpukan kepada program khidmat masyarakat, bajet kecil sahaja"></textarea>
