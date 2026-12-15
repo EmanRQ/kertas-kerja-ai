@@ -315,58 +315,58 @@
   <!-- ================== PAGE: PERTANDINGAN INOVASI ================== -->
   <div class="page" id="page-pd">
     <div class="card">
-      <h2>🏆 Pertandingan Inovasi — Abstract & Extended Abstract</h2>
-      <div class="hintbox">💡 Masukkan maklumat projek + <b>muat naik folder projek</b> (kod, gambar, dokumen — pilih folder sahaja). AI akan membaca kod dan menulis abstract ikut format pertandingan (maks 250 patah perkataan).</div>
+      <h2 id="pd_mainTitle">🏆 Pertandingan Inovasi — Abstract &amp; Extended Abstract</h2>
+      <div class="hintbox" id="pd_hint1">💡 Masukkan maklumat projek + <b>muat naik folder projek</b> (kod, gambar, dokumen — pilih folder sahaja). AI akan membaca kod dan menulis abstract ikut format pertandingan (maks 250 patah perkataan).</div>
 
-      <h2 style="margin-top:18px;">1️⃣ Maklumat Projek</h2>
+      <h2 style="margin-top:18px;" id="pd_sec1">1️⃣ Maklumat Projek</h2>
       <div class="row">
         <div>
-          <label>Nama Projek <span class="hint">(wajib)</span></label>
+          <label id="pd_lblNama">Nama Projek <span class="hint">(wajib)</span></label>
           <input id="pd_nama" placeholder="Contoh: Sistem Tempahan Fasiliti Kolej (SISFAK)">
         </div>
         <div>
-          <label>Kategori / Track</label>
+          <label id="pd_lblKategori">Kategori / Track</label>
           <select id="pd_kategori">
-            <option>AI & Smart Technology</option>
-            <option>Education & Digital Learning</option>
-            <option>Sustainability & Environmental Innovation</option>
-            <option>Creative Product, Service & Social Innovation</option>
+            <option>AI &amp; Smart Technology</option>
+            <option>Education &amp; Digital Learning</option>
+            <option>Sustainability &amp; Environmental Innovation</option>
+            <option>Creative Product, Service &amp; Social Innovation</option>
           </select>
         </div>
       </div>
       <div class="row">
         <div>
-          <label>Masalah Yang Diselesaikan <span class="hint">(ringkas)</span></label>
+          <label id="pd_lblMasalah">Masalah Yang Diselesaikan <span class="hint">(ringkas)</span></label>
           <textarea id="pd_masalah" rows="2" placeholder="Proses manual lambat, tiada rekod, dll."></textarea>
         </div>
         <div>
-          <label>Penyelesaian / Idea <span class="hint">(ringkas)</span></label>
+          <label id="pd_lblPenyelesaian">Penyelesaian / Idea <span class="hint">(ringkas)</span></label>
           <textarea id="pd_penyelesaian" rows="2" placeholder="Sistem web yang..."></textarea>
         </div>
       </div>
       <div class="row">
         <div>
-          <label>Pasukan &amp; Pengarang</label>
-          <input disabled placeholder="Digunakan di bahagian 👇 (tambah ahli di bawah)">
+          <label id="pd_lblTeamRow">Pasukan &amp; Pengarang</label>
+          <input disabled id="pd_teamRow" placeholder="Digunakan di bahagian 👇 (tambah ahli di bawah)">
         </div>
         <div>
-          <label>Bahasa Output</label>
+          <label id="pd_lblLang">Bahasa Output</label>
           <div class="langToggle">
             <button type="button" class="langBtn" id="pd_langBM">🇲🇾 Bahasa Melayu</button>
             <button type="button" class="langBtn" id="pd_langEN">🇬🇧 English</button>
           </div>
-          <div class="hint" style="margin-top:4px;">IGI perlukan <b>English</b> · iGEN terima kedua-duanya</div>
+          <div class="hint" style="margin-top:4px;" id="pd_langHint">IGI perlukan <b>English</b> · iGEN terima kedua-duanya</div>
         </div>
       </div>
-      <label>Nota Tambahan <span class="hint">(pilihan)</span></label>
+      <label id="pd_lblNota">Nota Tambahan <span class="hint">(pilihan)</span></label>
       <textarea id="pd_nota" rows="2" placeholder="Apa-apa yang AI patut tahu"></textarea>
 
-      <h2 style="margin-top:18px;">👥 Pasukan &amp; Pengarang <span class="hint">(keluar dalam dokumen sebagai barisan pengarang)</span></h2>
-      <div class="hintbox">✉️ Tanda radio = <b>pengarang berurusan</b> (emel dia keluar dalam dokumen). Nama &amp; institusi digunakan SEBENAR — AI takkan reka pengarang.</div>
+      <h2 style="margin-top:18px;" id="pd_secTeam">👥 Pasukan &amp; Pengarang <span class="hint">(keluar dalam dokumen sebagai barisan pengarang)</span></h2>
+      <div class="hintbox" id="pd_hintTeam">✉️ Tanda radio = <b>pengarang berurusan</b> (emel dia keluar dalam dokumen). Nama &amp; institusi digunakan SEBENAR — AI takkan reka pengarang.</div>
       <div id="pd_team"></div>
       <button type="button" class="btn-sm" id="pd_addTeam" style="margin-top:8px;">＋ Tambah ahli</button>
 
-      <label style="margin-top:16px;">📂 Folder Projek <span class="hint">(kod, gambar, dokumen — optional tapi sangat membantu AI)</span></label>
+      <label style="margin-top:16px;" id="pd_lblFolder">📂 Folder Projek <span class="hint">(kod, gambar, dokumen — optional tapi sangat membantu AI)</span></label>
       <input type="file" id="pd_folder" webkitdirectory multiple>
       <div id="pd_folderInfo" class="hintbox" style="display:none; margin-top:10px;"></div>
 
@@ -377,20 +377,20 @@
 
     <!-- ===== FASA 2: EDIT ===== -->
     <div class="card" id="pd_editCard" style="display:none;">
-      <h2>2️⃣ Edit Draf — semua boleh diubah <span class="badge" id="pd_modelBadge"></span></h2>
-      <div class="hintbox">✍️ Edit teks di bawah. Pengira patah perkataan abstract automatik (had pertandingan: 250). Lepas siap, jana fail di bawah.</div>
+      <h2 id="pd_secEdit">2️⃣ Edit Draf — semua boleh diubah <span class="badge" id="pd_modelBadge"></span></h2>
+      <div class="hintbox" id="pd_hintEdit">✍️ Edit teks di bawah. Pengira patah perkataan abstract automatik (had pertandingan: 250). Lepas siap, jana fail di bawah.</div>
 
-      <label>Tajuk Projek</label>
+      <label id="pd_lblTajuk">Tajuk Projek</label>
       <input id="pd_tajuk" oninput="PD_DRAFT.tajuk = this.value">
 
-      <label>Abstract <span class="hint">— SATU perenggan</span></label>
+      <label id="pd_lblAbstract">Abstract <span class="hint">— SATU perenggan</span></label>
       <textarea id="pd_abstract" rows="10" oninput="PD_DRAFT.abstract = this.value; updateWordCount();"></textarea>
       <div id="pd_wordcount" style="font-weight:700; margin-top:6px;"></div>
 
-      <label>Kata Kunci <span class="hint">(pisah dengan koma, maks 5)</span></label>
+      <label id="pd_lblKeywords">Kata Kunci <span class="hint">(pisah dengan koma, maks 5)</span></label>
       <input id="pd_keywords" oninput="PD_DRAFT.keywords = this.value.split(',').map(s=>s.trim()).filter(Boolean)">
 
-      <h2 style="margin-top:22px;">Extended Abstract — seksyen</h2>
+      <h2 style="margin-top:22px;" id="pd_secExt">Extended Abstract — seksyen</h2>
       <div id="pd_extSections"></div>
       <button type="button" class="btn-sm" id="pd_addSection" style="margin-top:8px;">＋ Tambah seksyen</button>
 
@@ -602,6 +602,134 @@ document.querySelector('.side-head b').addEventListener('click', () => {
 const hiddenMode = () => localStorage.getItem('kk_krisa') === '1';
 const krisaMode = hiddenMode; // nama lama
 
+// ===== 🏆 i18n halaman Pertandingan (BM/EN) =====
+const PD_I18N = {
+  BM: {
+    topTitle: '🏆 Pertandingan Inovasi',
+    mainTitle: '🏆 Pertandingan Inovasi — Abstract & Extended Abstract',
+    hint1: '💡 Masukkan maklumat projek + <b>muat naik folder projek</b> (kod, gambar, dokumen — pilih folder sahaja). AI akan membaca kod dan menulis abstract ikut format pertandingan (maks 250 patah perkataan).',
+    sec1: '1️⃣ Maklumat Projek',
+    lblNama: 'Nama Projek <span class="hint">(wajib)</span>',
+    phNama: 'Contoh: Sistem Tempahan Fasiliti Kolej (SISFAK)',
+    lblKategori: 'Kategori / Track',
+    lblMasalah: 'Masalah Yang Diselesaikan <span class="hint">(ringkas)</span>',
+    phMasalah: 'Proses manual lambat, tiada rekod, dll.',
+    lblPenyelesaian: 'Penyelesaian / Idea <span class="hint">(ringkas)</span>',
+    phPenyelesaian: 'Sistem web yang...',
+    lblTeamRow: 'Pasukan & Pengarang',
+    phTeamRow: 'Digunakan di bahagian 👇 (tambah ahli di bawah)',
+    lblLang: 'Bahasa Output',
+    langHint: 'IGI perlukan <b>English</b> · iGEN terima kedua-duanya',
+    lblNota: 'Nota Tambahan <span class="hint">(pilihan)</span>',
+    phNota: 'Apa-apa yang AI patut tahu',
+    secTeam: '👥 Pasukan & Pengarang <span class="hint">(keluar dalam dokumen sebagai barisan pengarang)</span>',
+    hintTeam: '✉️ Tanda radio = <b>pengarang berurusan</b> (emel dia keluar dalam dokumen). Nama & institusi digunakan SEBENAR — AI takkan reka pengarang.',
+    addMember: '＋ Tambah ahli',
+    noMember: 'Tiada ahli lagi — tambah sekurang-kurangnya 1 pengarang.',
+    phNamaAhli: (i) => `Nama penuh ${i + 1}`,
+    phInstitusi: 'Institusi (UiTM Cawangan Pahang...)',
+    phEmel: 'Emel (untuk pengarang berurusan)',
+    corrLabel: '✉️ Pengarang berurusan',
+    optKetua: 'Ketua Projek', optAhli: 'Ahli', optPenasihat: 'Penasihat / Pensyarah', optPembangun: 'Pembangun',
+    lblFolder: '📂 Folder Projek <span class="hint">(kod, gambar, dokumen — optional tapi sangat membantu AI)</span>',
+    btnGenerate: '🤖 Jana Abstract & Extended Abstract',
+    statusUpload: (n) => `Memuat naik ${n} fail<span class="dots"></span>`,
+    statusGen: '🤖 AI sedang menganalisis projek & menulis<span class="dots"></span>',
+    secEdit: '2️⃣ Edit Draf — semua boleh diubah',
+    hintEdit: '✍️ Edit teks di bawah. Pengira patah perkataan abstract automatik (had pertandingan: 250). Lepas siap, jana fail di bawah.',
+    lblTajuk: 'Tajuk Projek',
+    lblAbstract: 'Abstract <span class="hint">— SATU perenggan</span>',
+    lblKeywords: 'Kata Kunci <span class="hint">(pisah dengan koma, maks 5)</span>',
+    secExt: 'Extended Abstract — seksyen',
+    addSection: '＋ Tambah seksyen',
+    btnRegen: '🔁 Jana semula dengan AI',
+    btnDocx: '📄 Jana DOCX + PDF (Abstract & Extended)',
+    statusDocx: 'Menjana dokumen<span class="dots"></span>',
+    words: (n) => `${n} / 250 patah perkataan`,
+    dl: ['⬇️ Abstract .docx', '⬇️ Abstract .pdf', '⬇️ Extended .docx', '⬇️ Extended .pdf'],
+  },
+  EN: {
+    topTitle: '🏆 Innovation Competition',
+    mainTitle: '🏆 Innovation Competition — Abstract & Extended Abstract',
+    hint1: '💡 Enter your project details + <b>upload your project folder</b> (code, images, documents — just pick the folder). The AI reads your code and writes competition-standard abstracts (max 250 words).',
+    sec1: '1️⃣ Project Information',
+    lblNama: 'Project Name <span class="hint">(required)</span>',
+    phNama: 'e.g. SISFAK - College Facility Booking System',
+    lblKategori: 'Category / Track',
+    lblMasalah: 'Problem Being Solved <span class="hint">(brief)</span>',
+    phMasalah: 'Manual processes are slow, no records, etc.',
+    lblPenyelesaian: 'Solution / Idea <span class="hint">(brief)</span>',
+    phPenyelesaian: 'A web system that...',
+    lblTeamRow: 'Team & Authors',
+    phTeamRow: 'Used in the section 👇 (add members below)',
+    lblLang: 'Output Language',
+    langHint: 'IGI requires <b>English</b> · iGEN accepts both',
+    lblNota: 'Additional Notes <span class="hint">(optional)</span>',
+    phNota: 'Anything the AI should know',
+    secTeam: '👥 Team & Authors <span class="hint">(appears in the document as the author line)</span>',
+    hintTeam: '✉️ The radio marks the <b>corresponding author</b> (their email appears in the document). Names & institutions are used AS-IS — the AI will not invent authors.',
+    addMember: '＋ Add member',
+    noMember: 'No members yet — add at least 1 author.',
+    phNamaAhli: (i) => `Full name ${i + 1}`,
+    phInstitusi: 'Institution (UiTM Cawangan Pahang...)',
+    phEmel: 'Email (for corresponding author)',
+    corrLabel: '✉️ Corresponding author',
+    optKetua: 'Project Lead', optAhli: 'Member', optPenasihat: 'Advisor / Lecturer', optPembangun: 'Developer',
+    lblFolder: '📂 Project Folder <span class="hint">(code, images, documents — optional but very helpful for the AI)</span>',
+    btnGenerate: '🤖 Generate Abstract & Extended Abstract',
+    statusUpload: (n) => `Uploading ${n} files<span class="dots"></span>`,
+    statusGen: '🤖 AI is analysing your project & writing<span class="dots"></span>',
+    secEdit: '2️⃣ Edit Draft — everything is editable',
+    hintEdit: '✍️ Edit the text below. The abstract word counter updates automatically (competition limit: 250). When done, generate the files below.',
+    lblTajuk: 'Project Title',
+    lblAbstract: 'Abstract <span class="hint">— ONE paragraph</span>',
+    lblKeywords: 'Keywords <span class="hint">(comma separated, max 5)</span>',
+    secExt: 'Extended Abstract — sections',
+    addSection: '＋ Add section',
+    btnRegen: '🔁 Regenerate with AI',
+    btnDocx: '📄 Generate DOCX + PDF (Abstract & Extended)',
+    statusDocx: 'Generating documents<span class="dots"></span>',
+    words: (n) => `${n} / 250 words`,
+    dl: ['⬇️ Abstract .docx', '⬇️ Abstract .pdf', '⬇️ Extended .docx', '⬇️ Extended .pdf'],
+  },
+};
+
+function applyPdLang() {
+  const t = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'];
+  const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  const setPh = (id, ph) => { const el = $(id); if (el) el.placeholder = ph; };
+  set('pd_mainTitle', t.mainTitle);
+  set('pd_hint1', t.hint1);
+  set('pd_sec1', t.sec1);
+  set('pd_lblNama', t.lblNama); setPh('pd_nama', t.phNama);
+  set('pd_lblKategori', t.lblKategori);
+  set('pd_lblMasalah', t.lblMasalah); setPh('pd_masalah', t.phMasalah);
+  set('pd_lblPenyelesaian', t.lblPenyelesaian); setPh('pd_penyelesaian', t.phPenyelesaian);
+  set('pd_lblTeamRow', t.lblTeamRow); setPh('pd_teamRow', t.phTeamRow);
+  set('pd_lblLang', t.lblLang);
+  set('pd_langHint', t.langHint);
+  set('pd_lblNota', t.lblNota); setPh('pd_nota', t.phNota);
+  set('pd_secTeam', t.secTeam);
+  set('pd_hintTeam', t.hintTeam);
+  $('pd_addTeam').textContent = t.addMember;
+  set('pd_lblFolder', t.lblFolder);
+  $('pd_generateBtn').textContent = t.btnGenerate;
+  set('pd_secEdit', t.secEdit);
+  set('pd_hintEdit', t.hintEdit);
+  set('pd_lblTajuk', t.lblTajuk);
+  set('pd_lblAbstract', t.lblAbstract);
+  set('pd_lblKeywords', t.lblKeywords);
+  set('pd_secExt', t.secExt);
+  $('pd_addSection').textContent = t.addSection;
+  $('pd_regenBtn').textContent = t.btnRegen;
+  $('pd_docxBtn').textContent = t.btnDocx;
+  ['pd_dlAbstractDocx','pd_dlAbstractPdf','pd_dlExtDocx','pd_dlExtPdf'].forEach((id, i) => $(id).textContent = t.dl[i]);
+  renderTeam();
+  if (PD_DRAFT) updateWordCount();
+  if (location.hash === '#/pertandingan') $('topTitle').textContent = t.topTitle;
+}
+
+
 function renderNav() {
   let h = `<a href="#/" class="navLink" data-route="/">🏠 Kertas Kerja AI <span class="ai">AI ✨</span></a>`;
   if (hiddenMode()) {
@@ -663,7 +791,7 @@ function route() {
     PAGE_EDITOR = createEditor($('wordEditorBlank'), { name: 'Document' });
   } else if (hash === '#/pertandingan') {
     if (!hiddenMode()) { location.hash = '#/'; return; }
-    pageId = 'page-pd'; title = '🏆 Pertandingan Inovasi';
+    pageId = 'page-pd'; title = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'].topTitle;
   } else if (hash === '#/krisa') {
     pageId = 'page-krisa'; title = '🔒 KRISA (beta)';
     if (!krisaMode()) { location.hash = '#/'; return; }
@@ -1367,9 +1495,10 @@ function renderLangToggle() {
   $('pd_langBM').classList.toggle('active', PD_LANG !== 'English');
   $('pd_langEN').classList.toggle('active', PD_LANG === 'English');
 }
-$('pd_langBM').addEventListener('click', () => { PD_LANG = 'Bahasa Melayu'; localStorage.setItem('pd_lang', PD_LANG); renderLangToggle(); });
-$('pd_langEN').addEventListener('click', () => { PD_LANG = 'English'; localStorage.setItem('pd_lang', PD_LANG); renderLangToggle(); });
+$('pd_langBM').addEventListener('click', () => { PD_LANG = 'Bahasa Melayu'; localStorage.setItem('pd_lang', PD_LANG); renderLangToggle(); applyPdLang(); });
+$('pd_langEN').addEventListener('click', () => { PD_LANG = 'English'; localStorage.setItem('pd_lang', PD_LANG); renderLangToggle(); applyPdLang(); });
 renderLangToggle();
+applyPdLang();
 
 const pdFields = { namaProjek: 'pd_nama', masalah: 'pd_masalah', penyelesaian: 'pd_penyelesaian', nota: 'pd_nota' };
 function pdProject() {
@@ -1382,29 +1511,31 @@ function pdProject() {
 }
 
 function renderTeam() {
+  const L = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'];
   const box = $('pd_team');
+  const OPTS = (v) => [
+    `<option value="Ketua Projek" ${v === 'Ketua Projek' ? 'selected' : ''}>${L.optKetua}</option>`,
+    `<option value="Ahli" ${v === 'Ahli' ? 'selected' : ''}>${L.optAhli}</option>`,
+    `<option value="Penasihat / Pensyarah" ${v === 'Penasihat / Pensyarah' ? 'selected' : ''}>${L.optPenasihat}</option>`,
+    `<option value="Pembangun" ${v === 'Pembangun' ? 'selected' : ''}>${L.optPembangun}</option>`,
+  ].join('');
   box.innerHTML = PD_TEAM.map((m, i) => `
     <div class="subcard" style="padding:10px;">
       <div class="row" style="gap:8px;">
-        <div><input data-tk="${i}" data-tf="nama" placeholder="Nama penuh ${i + 1}" value="${esc(m.nama)}"></div>
-        <div><select data-tk="${i}" data-tf="peranan">
-          <option ${m.peranan === 'Ketua Projek' ? 'selected' : ''}>Ketua Projek</option>
-          <option ${m.peranan === 'Ahli' ? 'selected' : ''}>Ahli</option>
-          <option ${m.peranan === 'Penasihat / Pensyarah' ? 'selected' : ''}>Penasihat / Pensyarah</option>
-          <option ${m.peranan === 'Pembangun' ? 'selected' : ''}>Pembangun</option>
-        </select></div>
+        <div><input data-tk="${i}" data-tf="nama" placeholder="${L.phNamaAhli(i)}" value="${esc(m.nama)}"></div>
+        <div><select data-tk="${i}" data-tf="peranan">${OPTS(m.peranan)}</select></div>
       </div>
       <div class="row" style="gap:8px; margin-top:6px;">
-        <div><input data-tk="${i}" data-tf="institusi" placeholder="Institusi (UiTM Cawangan Pahang...)" value="${esc(m.institusi)}"></div>
-        <div><input data-tk="${i}" data-tf="emel" placeholder="Emel (untuk pengarang berurusan)" value="${esc(m.emel)}"></div>
+        <div><input data-tk="${i}" data-tf="institusi" placeholder="${L.phInstitusi}" value="${esc(m.institusi)}"></div>
+        <div><input data-tk="${i}" data-tf="emel" placeholder="${L.phEmel}" value="${esc(m.emel)}"></div>
       </div>
       <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
         <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer; font-size:.8rem;">
-          <input type="radio" name="pd_corr" data-tcorr="${i}" ${m.corresponding ? 'checked' : ''} style="width:auto;"> ✉️ Pengarang berurusan
+          <input type="radio" name="pd_corr" data-tcorr="${i}" ${m.corresponding ? 'checked' : ''} style="width:auto;"> ${L.corrLabel}
         </label>
         <button type="button" class="btn-sm btn-x" data-tdel="${i}" style="margin-left:auto;">✕</button>
       </div>
-    </div>`).join('') || '<div class="hintbox" style="margin:0;">Tiada ahli lagi — tambah sekurang-kurangnya 1 pengarang.</div>';
+    </div>`).join('') || `<div class="hintbox" style="margin:0;">${L.noMember}</div>`;
   box.querySelectorAll('[data-tk]').forEach(el => el.addEventListener('input', () => {
     PD_TEAM[+el.dataset.tk][el.dataset.tf] = el.value;
   }));
@@ -1444,7 +1575,7 @@ $('pd_generateBtn').addEventListener('click', async () => {
     const files = [...$('pd_folder').files].slice(0, 40);
     let pid = PD_PID;
     if (files.length) {
-      $('pd_status').innerHTML = `Memuat naik ${files.length} fail<span class="dots"></span>`;
+      $('pd_status').innerHTML = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'].statusUpload(files.length);
       const fd = new FormData();
       if (pid) fd.append('pid', pid);
       files.forEach(f => fd.append('files', f, f.name));
@@ -1456,7 +1587,7 @@ $('pd_generateBtn').addEventListener('click', async () => {
       pid = up.pid; PD_PID = pid;
     }
     // 2) jana dengan AI
-    $('pd_status').innerHTML = '🤖 AI sedang membaca projek & menulis abstract<span class="dots"></span>';
+    $('pd_status').innerHTML = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'].statusGen;
     const res = await fetch('/api/pertandingan/generate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ pid, project: pdProject(), lang: PD_LANG, model: ($('modelSelect')?.value || 'glm-5.3-flash') }),
@@ -1472,14 +1603,15 @@ $('pd_generateBtn').addEventListener('click', async () => {
     $('pd_error').textContent = '❌ ' + err.message; $('pd_error').style.display = 'block';
   } finally {
     $('pd_generateBtn').disabled = false; $('pd_status').style.display = 'none';
-    $('pd_status').innerHTML = 'AI sedang menganalisis projek & menulis<span class="dots"></span>';
+    $('pd_status').innerHTML = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'].statusGen;
   }
 });
 
 function updateWordCount() {
   const n = ($('pd_abstract').value.trim().match(/\S+/g) || []).length;
+  const L = PD_I18N[PD_LANG === 'English' ? 'EN' : 'BM'];
   const wc = $('pd_wordcount');
-  wc.textContent = `${n} / 250 patah perkataan`;
+  wc.textContent = L.words(n);
   wc.style.color = n > 250 ? '#b03030' : '#237a37';
 }
 
