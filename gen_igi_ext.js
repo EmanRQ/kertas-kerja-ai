@@ -29,7 +29,7 @@ RULES:
 
 const USER = `PROJECT INFO:
 ${JSON.stringify({
-  namaProjek: "Kertas Kerja AI - Template-Faithful AI Document Generator for Official University Student Activity Papers",
+  namaProjek: "ACTiGen - Template-Faithful AI Document Generator for Official University Student Activity Papers",
   masalah: "Official student activity papers take 2-4 hours each; PI HEP 2026 & SDG mappings frequently wrong; generic AI chatbot output ignores official templates and is distrusted.",
   penyelesaian: "Web app generating complete papers inside the university's official DEM 2026 template with 100% format preservation; AI content pipeline; auto PI/SDG mapping; full editing; transparent prompts; 23 official form types; live deployment used by real clubs.",
   teknologi: "Node.js Express, OpenAI-compatible AI gateway (GLM-5.3 Flash), python-docx XML-level template filling, headless LibreOffice DOCX/PDF conversion, vanilla JS SPA",

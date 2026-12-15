@@ -1,4 +1,4 @@
-# 📄 Kertas Kerja AI
+# 📄 ACTiGen
 
 AI helper yang menjana dokumen rasmi aktiviti pelajar **UiTM Cawangan Pahang** secara automatik:
 

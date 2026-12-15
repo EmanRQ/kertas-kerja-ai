@@ -1,6 +1,6 @@
 # 📚 Dataset Pertandingan — Gaya Emas Abstract & Extended Abstract
 
-Dataset contoh **kualiti antarabangsa** untuk penjanaan abstract & extended abstract dalam sistem Kertas Kerja AI.
+Dataset contoh **kualiti antarabangsa** untuk penjanaan abstract & extended abstract dalam sistem ACTiGen.
 
 ## Tujuan (2 guna)
 1. **Few-shot sekarang (kos sifar)** — `contoh_emas_bm.json` & `contoh_emas_en.json` disuntik ke dalam prompt AI sebagai contoh gaya. Output AI terus naik kualiti tanpa sebarang latihan.

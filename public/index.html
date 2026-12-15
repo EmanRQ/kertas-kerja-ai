@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kertas Kerja AI — UiTM Cawangan Pahang</title>
+<title>ACTiGen — UiTM Cawangan Pahang</title>
 <style>
   :root {
     --purple: #7b2d8b; --purple-dark: #5c1f68; --gold: #c9a227;
@@ -128,7 +128,7 @@
 <div id="navOverlay"></div>
 <aside id="sidebar">
   <div class="side-head">
-    <b>📄 Kertas Kerja AI</b>
+    <b>📄 ACTiGen</b>
     <button id="navClose" title="Tutup">✕</button>
   </div>
   <nav id="navList"></nav>
@@ -497,7 +497,7 @@
 
 </main>
 
-<footer>Kertas Kerja AI · dibina dengan OpenCode GO · format rasmi UiTM Cawangan Pahang</footer>
+<footer>ACTiGen · dibina dengan OpenCode GO · format rasmi UiTM Cawangan Pahang</footer>
 
 <script>
 let UI_LANG = localStorage.getItem('pd_lang') || 'Bahasa Melayu';
@@ -932,7 +932,7 @@ function applyPdLang() {
 
 
 function renderNav() {
-  let h = `<a href="#/" class="navLink" data-route="/">🏠 Kertas Kerja AI <span class="ai">AI ✨</span></a>`;
+  let h = `<a href="#/" class="navLink" data-route="/">🏠 ACTiGen <span class="ai">AI ✨</span></a>`;
   if (hiddenMode()) {
     h += `<a href="#/pertandingan" class="navLink" data-route="/pertandingan">🏆 Pertandingan Inovasi <span class="ai">AI ✨</span></a>
           <a href="#/word" class="navLink" data-route="/word">📝 Word Editor</a>
@@ -998,7 +998,7 @@ function route() {
     if (!krisaMode()) { location.hash = '#/'; return; }
     initKrisaPage();
   } else if (!m) {
-    pageId = 'page-utama'; title = `${KK().topTitle} — Kertas Kerja AI`;
+    pageId = 'page-utama'; title = `${KK().topTitle} — ACTiGen`;
   } else {
     const b = BORANGS.find(x => x.id === m[1]);
     if (!b) { location.hash = '#/'; return; }

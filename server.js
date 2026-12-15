@@ -1,4 +1,4 @@
-// Kertas Kerja AI - server utama
+// ACTiGen - server utama
 require("dotenv").config();
 const express = require("express");
 const path = require("path");
@@ -578,6 +578,6 @@ app.post("/api/pertandingan/docx", async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`✅ Kertas Kerja AI berjalan: http://localhost:${PORT}`);
+  console.log(`✅ ACTiGen berjalan: http://localhost:${PORT}`);
   console.log(`   Model default: ${DEFAULT_MODEL}`);
 });
