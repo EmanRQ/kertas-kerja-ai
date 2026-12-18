@@ -676,6 +676,9 @@ const KK_I18N = {
     tambahHari: '＋ Tambah hari', addObjektif: 'Objektif', addTetamu: 'Tetamu', addJK: 'Jawatankuasa',
     addItem: 'Item', addPend: 'Pendapatan', addKep: 'Keperluan',
     dlDocx: '⬇️ Muat turun .docx', dlPdf: '⬇️ Muat turun .pdf',
+    pasteAjkBtn: '📋 Tampal Senarai AJK', ajkUse: '✔ Guna Senarai', ajkCancel: '✕ Batal',
+    ajkPh: 'Contoh:&#10;Ali - Pengarah&#10;Abu : Setiausaha&#10;1. Aminah - Bendahari&#10;Penaung: Dr. Saharani',
+    ajkCount: (n) => `${n} AJK dikesan`,
   },
   EN: {
     topTitle: 'Home', topSub: 'Automated student activity document generation — UiTM Cawangan Pahang',
@@ -740,6 +743,9 @@ const KK_I18N = {
     tambahHari: '＋ Add day', addObjektif: 'Objective', addTetamu: 'Guest', addJK: 'Committee',
     addItem: 'Item', addPend: 'Income', addKep: 'Requirement',
     dlDocx: '⬇️ Download .docx', dlPdf: '⬇️ Download .pdf',
+    pasteAjkBtn: '📋 Paste AJK List', ajkUse: '✔ Use List', ajkCancel: '✕ Cancel',
+    ajkPh: 'Example:&#10;Ali - Project Director&#10;Abu : Secretary&#10;1. Aminah - Treasurer&#10;Advisor: Dr. Saharani',
+    ajkCount: (n) => `${n} committee members detected`,
   },
 };
 
@@ -1607,6 +1613,28 @@ function money(n) {
   return isNaN(num) ? '0.00' : num.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function parseAjkList(text) {
+  const ROLES = ['PENAUNG', 'PENASIHAT', 'PENGARAH', 'TIMBALAN', 'SETIAUSAHA', 'BENDAHARI', 'BIRO', 'NAIB', 'YANG DIPERTUA', 'PENGERUSI', 'EXCO', 'PERWAKILAN'];
+  const lines = String(text).split(/\n+/).map(s => s.trim()).filter(Boolean);
+  const out = [];
+  lines.forEach(line => {
+    let l = line.replace(/^\s*\d+[.)]\s*/, '').replace(/^[-•*]+\s*/, '').trim();
+    if (!l) return;
+    let parts = l.split(/\s*[-–—:]\s*|\t+/).map(s => s.trim()).filter(Boolean);
+    if (parts.length < 2) {
+      const c = l.split(/\s*,\s*/).map(s => s.trim()).filter(Boolean);
+      if (c.length >= 2) parts = c;
+    }
+    if (parts.length < 2) return;
+    const a = parts[0], b = parts.slice(1).join(' - ');
+    let jawatan, nama;
+    if (ROLES.some(r => a.toUpperCase().includes(r))) { jawatan = a; nama = b; }
+    else { nama = a; jawatan = b; }
+    out.push({ jawatan, nama });
+  });
+  return out;
+}
+
 function renderEditor() {
   const t = KK();
   const d = DATA;
@@ -1653,7 +1681,19 @@ function renderEditor() {
 
   h += `<h2 class="subcard-head" style="margin-top:18px;">${t.edJK}</h2><div class="subcard">${listObj(d.jawatankuasa, 'jawatankuasa', [
     { k: 'jawatan', label: t.lblJKJawatan }, { k: 'nama', label: t.lblJKNama }
-  ], KK().addJK)}</div>`;
+  ], KK().addJK)}
+  <div style="margin-top:10px;">
+    <button type="button" class="btn-sm" data-act="pasteAjk">${t.pasteAjkBtn}</button>
+    <div id="ajkPasteBox" style="display:none; margin-top:8px;">
+      <textarea id="ajkPasteText" rows="6" style="font-family:Consolas,monospace; font-size:.85rem;" placeholder="${t.ajkPh}"></textarea>
+      <div style="display:flex; gap:8px; margin-top:6px; align-items:center;">
+        <button type="button" class="btn-sm" data-act="ajkUse">${t.ajkUse}</button>
+        <button type="button" class="btn-sm btn-x" data-act="ajkCancel">${t.ajkCancel}</button>
+        <span id="ajkPasteCount" style="font-size:.8rem; color:#8a7fa0;"></span>
+      </div>
+    </div>
+  </div>
+  </div>`;
 
   h += `<h2 class="subcard-head" style="margin-top:18px;">${t.edPI}</h2><div class="subcard">${listObj(d.pemetaanPI, 'pemetaanPI', [
     { k: 'no', label: t.lblPINo }, { k: 'penerangan', label: t.lblPIPenerangan }
@@ -1702,13 +1742,31 @@ $('editor').addEventListener('input', (e) => {
   if (!path || !DATA) return;
   setPath(DATA, path, e.target.value);
 });
+$('editor').addEventListener('input', (e) => {
+  if (e.target.id !== 'ajkPasteText') return;
+  const n = parseAjkList(e.target.value).length;
+  const L = KK();
+  $('ajkPasteCount').textContent = n ? L.ajkCount(n) : '';
+});
 
 $('editor').addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-act]');
   if (!btn || !DATA) return;
   const act = btn.dataset.act;
 
-  if (act === 'add' || act === 'del') {
+  if (act === 'pasteAjk') {
+    const box = $('ajkPasteBox');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  } else if (act === 'ajkCancel') {
+    $('ajkPasteBox').style.display = 'none';
+  } else if (act === 'ajkUse') {
+    const parsed = parseAjkList($('ajkPasteText').value);
+    if (!parsed.length) { $('ajkPasteCount').textContent = '⚠️ ' + (UI_LANG === 'English' ? 'No valid lines found — use "Nama - Jawatan" format.' : 'Tiada baris sah — guna format "Nama - Jawatan".'); return; }
+    DATA.jawatankuasa = DATA.jawatankuasa.filter(j => String(j.jawatan || '').trim() || String(j.nama || '').trim());
+    DATA.jawatankuasa = DATA.jawatankuasa.concat(parsed);
+    $('ajkPasteBox').style.display = 'none';
+    renderEditor();
+  } else if (act === 'add' || act === 'del') {
     const arrPath = btn.dataset.arr;
     const arr = getPath(DATA, arrPath);
     if (act === 'del') {
