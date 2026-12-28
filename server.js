@@ -11,6 +11,7 @@ const { SYSTEM_PROMPT, buildUserPrompt } = require("./src/hep/prompt");
 const mapper = require("./src/hep/pi-sdg-mapper");
 const krisa = require("./src/krisa/krisa");
 const ptd = require("./src/pertandingan/pertandingan.js");
+const watcher = require("./src/model-watcher");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -231,14 +232,15 @@ app.post("/api/autofill", async (req, res) => {
   }  if (!context.trim()) context = "Tiada data kertas kerja diberikan - reka butiran munasabah.";
 
   try {
+    const modelPilihan = (!model || model === "auto") ? (watcher.fastest() || DEFAULT_MODEL) : model;
     const system = `Anda penulis borang/dokumen rasmi untuk kelab pelajar UiTM Cawangan Pahang. ${spec}
 
 ATURAN OUTPUT: Balas HANYA kod HTML (TIADA code fence, TIADA penjelasan, TIADA <html>/<body>). Guna: <h3> untuk heading seksyen, <p> untuk perenggan, <table border="1"> untuk jadual, <ul>/<ol> untuk senarai, <b> untuk penekanan. Tulis dalam Bahasa Melayu formal. Jangan tinggalkan ruang kosong - jika maklumat tiada, gunakan "xxxxx" atau anggaran munasabah.`;
-    const html = await chat(system, context, apiKey, model || DEFAULT_MODEL);
+    const html = await chat(system, context, apiKey, modelPilihan);
     let t = html.replace(/```[a-z]*\n?/gi, "").trim();
     const first = t.indexOf("<");
     if (first > 0) t = t.slice(first);
-    res.json({ ok: true, html: t });
+    res.json({ ok: true, html: t, model: modelPilihan });
   } catch (err) {
     console.error("autofill error:", err);
     res.status(500).json({ error: String(err.message || err) });
@@ -289,15 +291,21 @@ app.post("/api/draft", async (req, res) => {
   // cadangan awal rule-based (PERCUMA - tanpa AI)
   const saranan = { pi: mapper.suggestPI(form), sdg: mapper.suggestSDG(form) };
 
+  // Fasa 1.5: model "auto" = pilih model paling laju pada masa sebenar (pengawas)
+  let modelPilihan = form.model || DEFAULT_MODEL;
+  if (!form.model || form.model === "auto") {
+    modelPilihan = watcher.fastest() || DEFAULT_MODEL;
+  }
+
   // cache: input sama -> hasil sama (tiada panggilan AI)
-  const cacheable = !form.customPrompt && form.gunakanCache !== false;
+  const cacheable = !form.customPrompt && form.gunakanCache !== false && form.gunakanCache !== "0";
   const cacheKey = crypto.createHash("sha256")
-    .update(JSON.stringify({ ...form, model: form.model || DEFAULT_MODEL }))
+    .update(JSON.stringify({ ...form, model: modelPilihan }))
     .digest("hex").slice(0, 32);
   const cacheFile = path.join(CACHE_DIR, `${cacheKey}.json`);
   if (cacheable && fs.existsSync(cacheFile)) {
     const cached = JSON.parse(fs.readFileSync(cacheFile, "utf-8"));
-    return res.json({ ...cached, cached: true, ruleBased: saranan });
+    return res.json({ ...cached, cached: true, ruleBased: saranan, model: modelPilihan });
   }
 
   try {
@@ -309,11 +317,11 @@ app.post("/api/draft", async (req, res) => {
         SYSTEM_PROMPT + "\n\nPENTING: Arahan tambahan pengguna ada di bawah. Ikut arahan pengguna, TETAPI output MESTI kekal JSON sah mengikut skema di atas.",
         String(form.customPrompt),
         apiKey,
-        form.model || DEFAULT_MODEL
+        modelPilihan
       );
-      model = form.model || DEFAULT_MODEL;
+      model = modelPilihan;
     } else {
-      ({ content, model } = await callAI(form, apiKey, saranan));
+      ({ content, model } = await callAI(form, apiKey, saranan, modelPilihan));
     }
     const data = parseKertasKerja(content);
 
@@ -471,6 +479,15 @@ app.post("/api/krisa/generate", async (req, res) => {
   }
 });
 
+// ==== Pengawas latensi model: tahu model paling laju masa sebenar ====
+watcher.startWatcher(process.env.OPENCODE_API_KEY);
+app.get("/api/model-health", (req, res) => {
+  const h = watcher.health();
+  res.json({ ok: true, health: h, fastest: watcher.fastest() || "glm-5.3-flash" });
+});
+
+// ==== Pengawas latensi model selesai ====
+
 app.get("/api/models-default", (req, res) => res.json({ model: DEFAULT_MODEL }));
 
 // ================== MODUL PERTANDINGAN INOVASI ==================
@@ -528,10 +545,11 @@ app.post("/api/pertandingan/generate", async (req, res) => {
     if (pid && fs.existsSync(path.join(ptd.UPLOADS, pid))) {
       folderSummary = ptd.summarizeFolder(path.join(ptd.UPLOADS, pid));
     }
-    const { draft, prompt } = await ptd.generate({ project, folderSummary, lang, apiKey, model: model || undefined });
+    const modelPilihan = (!model || model === "auto") ? (watcher.fastest() || DEFAULT_MODEL) : model;
+    const { draft, prompt } = await ptd.generate({ project, folderSummary, lang, apiKey, model: modelPilihan });
     const savedPid = pid || `pd${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     fs.writeFileSync(path.join(ptd.PROJECTS, `${savedPid}.json`), JSON.stringify({ id: savedPid, savedAt: new Date().toISOString(), project, draft }, null, 2), "utf-8");
-    res.json({ ok: true, pid: savedPid, draft, prompt });
+    res.json({ ok: true, pid: savedPid, draft, prompt, model: modelPilihan });
   } catch (err) {
     console.error("pd generate error:", err);
     res.status(500).json({ error: String(err.message || err) });

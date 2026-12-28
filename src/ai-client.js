@@ -6,7 +6,7 @@ const BASE_URL = process.env.OPENCODE_BASE_URL || "https://opencode.ai/zen/go/v1
 const DEFAULT_MODEL = process.env.OPENCODE_MODEL || "glm-5.3-flash";
 const SESSION_ID = `kk-${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`;
 
-async function chat(system, user, apiKey, model, maxTokens) {
+async function chat(system, user, apiKey, model, maxTokens, timeoutMs) {
   const res = await fetch(`${BASE_URL}/chat/completions`, {
     method: "POST",
     headers: {
@@ -14,12 +14,14 @@ async function chat(system, user, apiKey, model, maxTokens) {
       "Content-Type": "application/json",
       "x-opencode-session": SESSION_ID,
     },
+    signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined,
     body: JSON.stringify({
       model: model || DEFAULT_MODEL,
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
       ],
+      max_tokens: maxTokens || 16000, // model reasoning habiskan budget rendah — 16k selamat
       temperature: 0.6,
       ...(maxTokens ? { max_tokens: maxTokens } : {}),
     }),
@@ -36,8 +38,8 @@ async function chat(system, user, apiKey, model, maxTokens) {
   return content;
 }
 
-async function callAI(form, apiKey, saranan) {
-  const model = form.model || DEFAULT_MODEL;
+async function callAI(form, apiKey, saranan, modelOverride) {
+  const model = modelOverride || form.model || DEFAULT_MODEL;
   const content = await chat(SYSTEM_PROMPT, buildUserPrompt(form, saranan), apiKey, model);
   return { content, model };
 }

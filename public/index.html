@@ -233,14 +233,16 @@
 
       <label id="kk_lblModel">Model AI</label>
       <select name="model" id="modelSelect">
-        <option value="glm-5.3-flash">GLM 5.3 Flash (pantas)</option>
+        <option value="auto" selected>⚡ Auto — pilih model paling laju masa ini</option>
+        <option value="glm-5.3-flash">GLM 5.3 Flash</option>
         <option value="glm-5.3">GLM 5.3</option>
-        <option value="deepseek-v4.1-flash">DeepSeek V4.1 Flash (pantas)</option>
-        <option value="deepseek-v4-pro">DeepSeek V4 Pro (berkualiti)</option>
+        <option value="deepseek-v4.1-flash">DeepSeek V4.1 Flash</option>
+        <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
         <option value="qwen3.8-max">Qwen 3.8 Max</option>
         <option value="minimax-m3">MiniMax M3</option>
         <option value="kimi-k3">Kimi K3</option>
       </select>
+      <div id="modelHealth" style="font-size:.75rem; color:#8a7fa0; margin-top:6px; line-height:1.6;"></div>
 
       <label style="display:flex; align-items:center; gap:8px; margin-top:14px; cursor:pointer;" id="kk_cacheLbl">
         <input type="checkbox" name="gunakanCache" id="gunaCache" checked style="width:auto;"> ⚡ Guna cache jika input sama (jimat kuota AI)
@@ -1818,6 +1820,19 @@ let DATA = null;
 renderNav();
 route();
 applyKkLang();
+loadModelHealth();
+setInterval(loadModelHealth, 60000);
+
+function loadModelHealth() {
+  fetch('/api/model-health').then(r => r.json()).then(j => {
+    if (!j.ok) return;
+    const box = $('modelHealth');
+    if (!box) return;
+    box.innerHTML = j.health.map(h =>
+      `<span style="margin-right:10px;">${h.sihat ? '🟢' : '🔴'} ${esc(h.model)} — ${h.avgMs !== null ? h.avgMs + 'ms' : 'belum diuji'}</span>`
+    ).join('') + `<div>⚡ Paling laju sekarang: <b>${esc(j.fastest)}</b></div>`;
+  }).catch(() => {});
+}
 
 // ================== 🏆 PERTANDINGAN INOVASI ==================
 
