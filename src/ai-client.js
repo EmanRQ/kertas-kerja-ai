@@ -23,7 +23,7 @@ async function chat(system, user, apiKey, model, maxTokens, timeoutMs) {
       ],
       max_tokens: maxTokens || 16000, // model reasoning habiskan budget rendah — 16k selamat
       temperature: 0.6,
-      ...(maxTokens ? { max_tokens: maxTokens } : {}),
+      stream: true, // streaming: header sampai segera — elak undici headersTimeout 5 minit
     }),
   });
 
@@ -32,8 +32,28 @@ async function chat(system, user, apiKey, model, maxTokens, timeoutMs) {
     throw new Error(`AI API error ${res.status}: ${text.slice(0, 300)}`);
   }
 
-  const json = await res.json();
-  const content = json.choices?.[0]?.message?.content;
+  // kumpul balasan SSE (OpenAI-compatible + Ollama /v1)
+  let content = "";
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const lines = buf.split("\n");
+    buf = lines.pop();
+    for (const line of lines) {
+      const s = line.trim();
+      if (!s.startsWith("data:")) continue;
+      const payload = s.slice(5).trim();
+      if (payload === "[DONE]") continue;
+      try {
+        const j = JSON.parse(payload);
+        content += j.choices?.[0]?.delta?.content || "";
+      } catch {}
+    }
+  }
   if (!content) throw new Error("AI tiada balasan");
   return content;
 }
