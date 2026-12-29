@@ -1,0 +1,79 @@
+==========================================================
+ ACTiGen — SENARAI KEPERLUAN (APA ALANG NAK & APA AWAK KENA SIAP)
+ Dikemas kini: 18 Disember 2026
+==========================================================
+
+[1] BAHAN YANG ALANG PERLU (masuk ke folder train/)
+----------------------------------------------------------
+
+a) 01_paperwork_lama/
+   - Contoh kertas kerja pelajar terdahulu (yang dah LULUS / digunakan)
+   - Format: .docx paling bagus, .pdf pun boleh, gambar scan pun boleh
+   - Kuantiti: makin banyak makin bagus (5-20 fail pun dah mula berkesan)
+   - Yang penting: pelbagai JENIS program (sukan, akademik, kebudayaan,
+     khidmat masyarakat...) supaya AI belajar pelbagai gaya
+
+b) 02_setiausaha/01_templates/
+   - Semua templat tugas setiausaha: surat rasmi, minit mesyuarat,
+     agenda, borang, senarai semak, letterhead
+
+c) 02_setiausaha/02_slides/
+   - Slaid taklimat/panduan (.pptx) yang ada kaitan dengan tugas
+     setiausaha (contoh: slaid KPO, taklimat surat menyurat)
+
+d) 02_setiausaha/03_notes/
+   - Nota pendek, ringkasan, transkrip, panduan ringkas
+   - Format: .txt, .docx, .pdf, gambar nota tangan pun boleh
+
+e) 02_setiausaha/04_audio/
+   - Rakaman mesyuarat/taklimat (.m4a, .mp3, .wav)
+   - PENTING: model semasa hanya baca TEKS. Audio akan diproses
+     bila ciri transkripsi (Whisper) dah dipasang kelak.
+   - TIP: kalau ada nota tulisan/minutes ringkas bersama audio,
+     letakkan sekali — Alang boleh guna terus tanpa tunggu audio.
+
+[2] APA AWAK KENA SIAPKAN (checklist)
+----------------------------------------------------------
+[x] Folder train/ dah siap (Alang dah buat)
+[x] Struktur subfolder dah sedia
+[ ] Kumpul & terima fail dari pihak yang kumpul templat/slaid/notes/audio
+[ ] Copy masuk subfolder yang betul (atau beritahu Alang lokasi)
+[ ] Contoh paperwork lama (bila ada)
+[ ] Untuk IGI (30 Dis!): daftar + bayar MYR100 + upload abstract/extended
+    + poster + video (fail ACTiGen_FINAL dah sedia dalam PERTANDINGAN 2027)
+
+[3] SOALAN AWAK — JAWAPAN
+----------------------------------------------------------
+
+SOALAN 1: Boleh paperwork untuk event LEBIH DARI SATU HARI?
+JAWAPAN: BOLEH! Dah disokong penuh.
+  - Dalam editor: bahagian "Lampiran II — Aturcara" ada butang
+    "+ Tambah hari" — setiap hari ada tarikh sendiri + jadual
+    masa/aktiviti sendiri.
+  - Dalam borang fasa 1: tulis je dalam catatan (contoh: "program
+    2 hari, 10-11 April") — AI akan jana aturcara berasingan
+    untuk setiap hari secara automatik.
+  - Contoh terbaik (Townhall JPP) juga ada aturcara pelbagai hari —
+    format asal pun begitu.
+
+SOALAN 2: Boleh upload SENARAI AJK (nama + peranan)?
+JAWAPAN: BOLEH — 2 cara sekarang:
+  1. Dalam editor (fasa 2): bahagian "Lampiran I — Jawatankuasa"
+     boleh tambah berapa banyak AJK pun (butang "+ Tambah
+     Jawatankuasa") — isi Jawatan + Nama setiap orang.
+  2. Dalam borang fasa 1: taip dalam nota (contoh: "AJK: Ali -
+     Pengarah, Abu - Setiausaha, Aminah - Bendahari") — AI akan
+     susun masuk Lampiran I.
+  PENDAPAT ALANG: ciri "paste senarai AJK sekali gus" (contoh:
+  paste terus dari WhatsApp/group — sistem pecahkan automatik
+  jadi baris) adalah IDEA BAGUS dan mudah ditambah kelak.
+  Sebut je bila nak, Alang buatkan.
+
+[4] PERINGATAN
+----------------------------------------------------------
+- Folder train/ ni LOKAL sahaja — tak di-push ke GitHub,
+  tak dipaparkan di web.
+- Bahan yang dah siap diproses (jadi dataset) akan dipindahkan
+  ke folder dataset/ yang dibenarkan di-push.
+- Kalau sesuatu fail besar sangat (video?), masukkan pautan
+  cloud (Drive/OneDrive) dalam fail teks je.
