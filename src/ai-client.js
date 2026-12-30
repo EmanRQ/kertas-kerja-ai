@@ -4,13 +4,25 @@ const { SYSTEM_PROMPT, buildUserPrompt } = require("./hep/prompt");
 
 const BASE_URL = process.env.OPENCODE_BASE_URL || "https://opencode.ai/zen/go/v1";
 const DEFAULT_MODEL = process.env.OPENCODE_MODEL || "glm-5.3-flash";
+// Penghalaan model sendiri: id "actigen*" -> endpoint Ollama (P15/tailnet), lain -> gateway
+const ACTIGEN_BASE_URL = process.env.ACTIGEN_BASE_URL || "http://localhost:11434/v1";
+const ACTIGEN_API_KEY = process.env.ACTIGEN_API_KEY || "ollama-local";
 const SESSION_ID = `kk-${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`;
 
+function hala(model, apiKey) {
+  const m = String(model || "");
+  if (m === "actigen" || m.startsWith("actigen")) {
+    return { url: ACTIGEN_BASE_URL, key: ACTIGEN_API_KEY };
+  }
+  return { url: BASE_URL, key: apiKey };
+}
+
 async function chat(system, user, apiKey, model, maxTokens, timeoutMs) {
-  const res = await fetch(`${BASE_URL}/chat/completions`, {
+  const h = hala(model, apiKey);
+  const res = await fetch(`${h.url}/chat/completions`, {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${apiKey}`,
+      "Authorization": `Bearer ${h.key}`,
       "Content-Type": "application/json",
       "x-opencode-session": SESSION_ID,
     },
