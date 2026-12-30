@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
 """QLoRA fine-tune Qwen2.5-7B-Instruct untuk ACTiGen — transformers + peft tulen (stabil)."""
-import os
+import os, json, torch
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 import torch
-from datasets import load_dataset
 from transformers import (AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig,
                           TrainingArguments, Trainer, DataCollatorForSeq2Seq)
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
@@ -26,21 +25,29 @@ model = get_peft_model(model, LoraConfig(
     task_type="CAUSAL_LM"))
 model.print_trainable_parameters()
 
-ds = load_dataset("json", data_files="/workspace/training_set_v3.jsonl", split="train")
+# muat JSONL secara manual (elak konflik versi datasets/huggingface_hub)
+class JsonlDataset(torch.utils.data.Dataset):
+    def __init__(self, path, tok):
+        self.rows = []
+        for l in open(path, encoding="utf-8"):
+            if l.strip():
+                self.rows.append(self._tok(json.loads(l), tok))
+    @staticmethod
+    def _tok(ex, tok):
+        full_text = tok.apply_chat_template(ex["messages"], tokenize=False, add_generation_prompt=False)
+        prompt_text = tok.apply_chat_template(ex["messages"][:2], tokenize=False, add_generation_prompt=True)
+        ids = tok(full_text, truncation=True, max_length=6400, add_special_tokens=False)
+        ids_prompt = tok(prompt_text, truncation=True, max_length=6400, add_special_tokens=False)
+        cutoff = min(len(ids_prompt["input_ids"]), len(ids["input_ids"]))
+        labels = [-100] * cutoff + list(ids["input_ids"][cutoff:])
+        return {"input_ids": ids["input_ids"], "attention_mask": ids["attention_mask"], "labels": labels}
+    def __len__(self):
+        return len(self.rows)
+    def __getitem__(self, i):
+        return self.rows[i]
+
+ds = JsonlDataset("/workspace/training_set_v3.jsonl", tok)
 print("contoh latihan:", len(ds))
-
-def to_ids(ex):
-    # label HANYA atas output AI (completion-only) — prompt dimask -100
-    # dulu loss 0.19 tipu: separuh daripadanya model belajar menyalin prompt, bukan belajar format JSON!
-    full_text = tok.apply_chat_template(ex["messages"], tokenize=False, add_generation_prompt=False)
-    prompt_text = tok.apply_chat_template(ex["messages"][:2], tokenize=False, add_generation_prompt=True)
-    ids = tok(full_text, truncation=True, max_length=6400, add_special_tokens=False)
-    ids_prompt = tok(prompt_text, truncation=True, max_length=6400, add_special_tokens=False)
-    cutoff = min(len(ids_prompt["input_ids"]), len(ids["input_ids"]))
-    labels = [-100] * cutoff + list(ids["input_ids"][cutoff:])
-    return {"input_ids": ids["input_ids"], "attention_mask": ids["attention_mask"], "labels": labels}
-
-ds = ds.map(to_ids, remove_columns=ds.column_names)
 terpotong = sum(1 for x in ds if len(x["input_ids"]) >= 6399)
 print(f"melebihi 6400 token: {terpotong} (sepatutnya 0)")
 
