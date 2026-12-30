@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """QLoRA fine-tune Qwen2.5-7B-Instruct untuk ACTiGen — transformers + peft tulen (stabil)."""
-import os, torch
+import os
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+import torch
 from datasets import load_dataset
 from transformers import (AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig,
                           TrainingArguments, Trainer, DataCollatorForSeq2Seq)
@@ -28,14 +30,19 @@ ds = load_dataset("json", data_files="/workspace/training_set_v3.jsonl", split="
 print("contoh latihan:", len(ds))
 
 def to_ids(ex):
-    text = tok.apply_chat_template(ex["messages"], tokenize=False, add_generation_prompt=False)
-    # 8192: sampel v3 median ~4.4k token, max ~5.5k — jangan potong JSON separuh jalan!
-    ids = tok(text, truncation=True, max_length=8192, add_special_tokens=False)
-    return {"input_ids": ids["input_ids"], "attention_mask": ids["attention_mask"], "labels": list(ids["input_ids"])}
+    # label HANYA atas output AI (completion-only) — prompt dimask -100
+    # dulu loss 0.19 tipu: separuh daripadanya model belajar menyalin prompt, bukan belajar format JSON!
+    full_text = tok.apply_chat_template(ex["messages"], tokenize=False, add_generation_prompt=False)
+    prompt_text = tok.apply_chat_template(ex["messages"][:2], tokenize=False, add_generation_prompt=True)
+    ids = tok(full_text, truncation=True, max_length=6400, add_special_tokens=False)
+    ids_prompt = tok(prompt_text, truncation=True, max_length=6400, add_special_tokens=False)
+    cutoff = min(len(ids_prompt["input_ids"]), len(ids["input_ids"]))
+    labels = [-100] * cutoff + list(ids["input_ids"][cutoff:])
+    return {"input_ids": ids["input_ids"], "attention_mask": ids["attention_mask"], "labels": labels}
 
 ds = ds.map(to_ids, remove_columns=ds.column_names)
-terpotong = sum(1 for x in ds if len(x["input_ids"]) >= 8191)
-print(f"melebihi 8192 token: {terpotong} (sepatutnya 0)")
+terpotong = sum(1 for x in ds if len(x["input_ids"]) >= 6399)
+print(f"melebihi 6400 token: {terpotong} (sepatutnya 0)")
 
 args = TrainingArguments(
     output_dir="/workspace/out", per_device_train_batch_size=1, gradient_accumulation_steps=8,
@@ -46,14 +53,14 @@ trainer = Trainer(model=model, args=args, train_dataset=ds,
                   data_collator=DataCollatorForSeq2Seq(tok, padding=True))
 trainer.train()
 
+# simpan ADAPTER sahaja — JANGAN merge ke dalam berat 4-bit (merosakkan model!)
 model.save_pretrained("/workspace/actigen-lora")
 tok.save_pretrained("/workspace/actigen-lora")
-merged = model.merge_and_unload()
-merged.save_pretrained("/workspace/actigen-merged", safe_serialization=True)
-tok.save_pretrained("/workspace/actigen-merged")
-print("TRAINING_SELESAI")
+print("LATIH_SELESAI_ADAPTER_DISIMPAN")
 
+# push adapter ke HF (KESELAMATAN — jangan biar adapter hilang macam tadi!)
 from huggingface_hub import HfApi
 api = HfApi(token=os.environ.get("HF_TOKEN"))
-api.upload_folder(folder_path="/workspace/actigen-merged", repo_id="EmanRQ/actigen-model", repo_type="model", private=True)
-print("PUSH_HF_OK")
+api.create_repo("EmanRQ/actigen-lora-v3", repo_type="model", private=True, exist_ok=True)
+api.upload_folder(folder_path="/workspace/actigen-lora", repo_id="EmanRQ/actigen-lora-v3", repo_type="model")
+print("ADAPTER_PUSH_OK")

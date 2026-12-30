@@ -9,7 +9,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 TOK = os.environ.get("HF_TOKEN") or open("/workspace/.hf_token").read().strip()
 print("1. muat NF4 atas GPU...", flush=True)
-tok = AutoTokenizer.from_pretrained("EmanRQ/actigen-model", token=TOK)
+# tokenizer daripada BASE (fail tokenizer repo merged disimpan oleh transformers baharu, 4.49 tak boleh baca)
+tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-7B-Instruct", token=TOK)
 model = AutoModelForCausalLM.from_pretrained("EmanRQ/actigen-model", device_map={"": 0}, token=TOK)
 
 print("2. dequantize layer demi layer -> CPU...", flush=True)
