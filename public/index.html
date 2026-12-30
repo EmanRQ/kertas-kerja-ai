@@ -233,8 +233,8 @@
 
       <label id="kk_lblModel">Model AI</label>
       <select name="model" id="modelSelect">
-        <option value="auto" selected>⚡ Auto — pilih model paling laju masa ini</option>
-        <option value="actigen">🖥️ ACTiGen v4 — model sendiri (percuma, tanpa had)</option>
+        <option value="auto" selected>⚡ Auto (terpantas)</option>
+        <option value="actigen">🖥️ ACTiGen — free, unlimited</option>
         <option value="glm-5.3-flash">GLM 5.3 Flash</option>
         <option value="glm-5.3">GLM 5.3</option>
         <option value="deepseek-v4.1-flash">DeepSeek V4.1 Flash</option>
@@ -1829,9 +1829,9 @@ function loadModelHealth() {
     if (!j.ok) return;
     const box = $('modelHealth');
     if (!box) return;
-    box.innerHTML = j.health.map(h =>
-      `<span style="margin-right:10px;">${h.sihat ? '🟢' : '🔴'} ${esc(h.model)} — ${h.avgMs !== null ? h.avgMs + 'ms' : 'belum diuji'}</span>`
-    ).join('') + `<div>⚡ Paling laju sekarang: <b>${esc(j.fastest)}</b></div>`;
+    const f = j.health.find(h => h.model === j.fastest);
+    const ms = f && f.avgMs !== null ? ` (${(f.avgMs / 1000).toFixed(1)}s)` : "";
+    box.innerHTML = `<div>⚡ Terpantas sekarang: <b>${esc(j.fastest)}</b>${ms}</div>`;
   }).catch(() => {});
 }
 
